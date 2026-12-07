@@ -1,4 +1,5 @@
 ﻿using System;
+using OpenCompany.Models.Backend;
 
 namespace OpenCompany.Models;
 
@@ -18,8 +19,8 @@ public partial class Personality
     /// <summary>
     /// The string name used to get this personality.
     /// </summary>
-    public stringName Identifier { get; set; } = "open_company:new_personality";
+    public StringName Identifier { get; set; } = "open_company:new_personality";
 
-    
+
 
 }

@@ -27,7 +27,7 @@ public readonly record struct StringName
 
     public static implicit operator 
     StringName(string name)
-        => new(value);
+        => new(name);
 
     public static implicit operator
     string(StringName name) 
