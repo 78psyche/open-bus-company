@@ -41,7 +41,7 @@ public partial class Personality
 
     public int Level { get; set
         {
-            value = Math.Clamp(value, 0, int.MaxValue);
+            value = Math.Clamp(value, 1, int.MaxValue);
             if (field != value )
             {
                 var pastValue = field;
@@ -71,9 +71,11 @@ public partial class Personality
     /// </summary>
     /// <returns></returns>
     public string GetFullName() 
-        => string.Join(" ", [Title, Name]);
+        => string.IsNullOrEmpty(Title) 
+            ? Name 
+            : $"{Title} {Name}";
 
     public int GetMaxHealth() => MaxHealth.GetValueAsInt(Level);
-    
+
 
 }
