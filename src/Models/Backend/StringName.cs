@@ -14,7 +14,7 @@ public readonly record struct StringName
         Name = string.Intern(name);
     }
 
-    public string Name { get; set; }
+    public string Name { get; }
 
     public bool Equals(StringName other)
         => ReferenceEquals(Name, other.Name);
