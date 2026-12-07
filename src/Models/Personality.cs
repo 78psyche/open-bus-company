@@ -7,7 +7,19 @@ namespace OpenCompany.Models;
 /// </summary>
 public partial class Personality
 {
-    public string Name { get; set; }
 
+    public Personality() {}
+
+    /// <summary>
+    /// The name this Personality is given.
+    /// </summary>
+    public string Name { get; set; } = "New Personality";
+
+    /// <summary>
+    /// The string name used to get this personality.
+    /// </summary>
     public stringName Identifier { get; set; } = "open_company:new_personality";
+
+    
+
 }
