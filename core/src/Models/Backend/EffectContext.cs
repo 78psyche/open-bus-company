@@ -14,16 +14,14 @@ public partial class EffectContext
     public EffectContext(CombatState state, SkillContext skillContext, Object? source = null)
     {
         State = state;
-        Context = skillContext;
+        SkillContext = skillContext;
         Source = source;
     }
 
-    public Object? Source { get; }
+    public object? Source { get; }
 
     public CombatState State { get; }
 
-    public SkillContext? Context { get; } = null;
-
-
+    public SkillContext? SkillContext { get; } = null;
 
 }
