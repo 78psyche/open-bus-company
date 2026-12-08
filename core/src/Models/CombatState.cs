@@ -28,8 +28,8 @@ public partial class CombatState
     
     public List<Personality> Enemies { get; private set; } = [];
 
-    public List<Personality> Units
-        => [.. PlayerUnits, .. SupportUnits, .. Enemies];
+    public IEnumerable<Personality> Units
+        => PlayerUnits.Concat(SupportUnits).Concat(Enemies);
 
     public int Turn { get; set; } = 1;
 
