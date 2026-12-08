@@ -15,6 +15,11 @@ public partial class Coin : ICoin
         return coinPower;
     }
 
+    public void Break()
+    {
+        throw new NotImplementedException();
+    }
+
     public bool CanBreak()
     {
         throw new NotImplementedException();

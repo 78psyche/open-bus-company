@@ -36,6 +36,11 @@ public interface ICoin
     void OnBreak();
 
     /// <summary>
+    /// Breaks the coin.
+    /// </summary>
+    void Break();
+
+    /// <summary>
     /// Executes when flipped and decides the outcome of the flip.
     /// </summary>
     /// <returns></returns>
@@ -54,4 +59,14 @@ public interface ICoin
     /// <returns></returns>
     decimal ApplyPower(decimal coinPower, SkillContext context);
 
+}
+
+public interface IEffect
+{
+    
+}
+
+public interface ICondition
+{
+    
 }
