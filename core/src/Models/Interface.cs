@@ -66,7 +66,7 @@ public interface IEffect
     void Apply(EffectContext ctx); 
 }
 
-public interface ITrigger
+public interface ITrigger: IEffect
 {
     List<ICondition> Conditions { get; set; }
 
@@ -75,6 +75,11 @@ public interface ITrigger
     StringName Event { get; set; }
 
     void Fire(EffectContext ctx);
+
+    new void Apply(EffectContext ctx)
+    {
+        Fire(ctx);
+    }
 
 }
 

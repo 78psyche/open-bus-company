@@ -25,4 +25,9 @@ public partial class Trigger : ITrigger
     {
         throw new NotImplementedException();
     }
+
+    public void Apply(EffectContext ctx)
+    {
+        Fire(ctx);
+    }
 }
