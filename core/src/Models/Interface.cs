@@ -66,6 +66,18 @@ public interface IEffect
     void Apply(EffectContext ctx); 
 }
 
+public interface ITrigger
+{
+    List<ICondition> Conditions { get; set; }
+
+    List<IEffect> Effects { get; set; }
+
+    StringName Event { get; set; }
+
+    void Trigger();
+
+}
+
 public interface ICondition
 {
     bool Evaluate(EffectContext ctx);
