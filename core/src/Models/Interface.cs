@@ -70,3 +70,13 @@ public interface ICondition
 {
     
 }
+
+/// <summary>
+/// An interface for all objects that can be used as Gifts.
+/// </summary>
+public interface IGift
+{
+    
+    IEnumerable<IEffect> GetEffects(CombatState state);
+
+}
