@@ -2,10 +2,12 @@ using System;
 using OpenCompany.Models.Backend;
 using OpenCompany.Models.Interface;
 
+namespace OpenCompany.Models;
+
 /// <summary>
 /// The base class for all Skills.
 /// </summary>
-public partial class Skill
+public partial class Skill : ISinAffinity
 {
     public Skill() {}
 
@@ -19,7 +21,8 @@ public partial class Skill
     /// </summary>
     public StringName Identifier { get; set; } = "open_company:new_skill";
 
-    
+    public SinAffinity SinAffinity { get; set; }
+
     /* 
 
     Statistics
@@ -42,6 +45,16 @@ public partial class Skill
     /// </summary>
     public List<ICoin> Coins { get; set; } = [];
 
+    /*
+
+    Effects
+
+    */
+
+    public List<IEffect> Effects { get; set; } = [];
+
+    public SinAffinity GetSinAffinity()
+        => SinAffinity;
 
 
 }
