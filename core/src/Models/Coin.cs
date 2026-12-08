@@ -2,7 +2,7 @@ using System;
 using OpenCompany.Models.Backend;
 using OpenCompany.Models.Interface;
 
-namespace Angel.Models.Coin;
+namespace OpenCompany.Models.Coin;
 
 /// <summary>
 /// A base implementation of ICoin using the standard
