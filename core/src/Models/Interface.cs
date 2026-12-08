@@ -71,6 +71,11 @@ public interface ICondition
     bool Evaluate(EffectContext ctx);
 }
 
+public interface IEffectProvider
+{
+    IEnumerable<IEffect> GetEffects();
+}
+
 /// <summary>
 /// An interface for all objects that can be used as Gifts.
 /// </summary>
