@@ -74,7 +74,7 @@ public interface ITrigger
 
     StringName Event { get; set; }
 
-    void Trigger();
+    void Fire(EffectContext ctx);
 
 }
 
