@@ -63,6 +63,8 @@ public interface ICoin
 
 public interface IEffect
 {
+    int Priority => 0;
+    
     void Apply(EffectContext ctx); 
 }
 
