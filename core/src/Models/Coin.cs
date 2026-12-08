@@ -1,0 +1,37 @@
+using System;
+using OpenCompany.Models.Backend;
+using OpenCompany.Models.Interface;
+
+namespace Angel.Models.Coin;
+
+/// <summary>
+/// A base implementation of ICoin using the standard
+/// coin model.
+/// </summary>
+public partial class Coin : ICoin
+{
+    public decimal ApplyPower(decimal coinPower, SkillContext context)
+    {
+        return coinPower;
+    }
+
+    public bool CanBreak()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void OnBreak()
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool OnFlip()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void OnUse()
+    {
+        throw new NotImplementedException();
+    }
+}

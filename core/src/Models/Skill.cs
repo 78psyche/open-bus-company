@@ -1,5 +1,6 @@
 using System;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Interface;
 
 /// <summary>
 /// The base class for all Skills.
@@ -19,6 +20,28 @@ public partial class Skill
     public StringName Identifier { get; set; } = "open_company:new_skill";
 
     
+    /* 
+
+    Statistics
+
+    */
+
+    /// <summary>
+    /// The 'base power' of the Skill; what the power value is before any coins are tossed.
+    /// </summary>
+    public decimal BasePower { get; set; } = 0;
+
+    /// <summary>
+    /// The power each coin has, usually multiplied by the heads count
+    /// and added to the base power to determine the final power.
+    /// </summary>
+    public decimal CoinPower { get; set; } = 1;
+
+    /// <summary>
+    /// The list of coins this skill goes through to determine the final power.
+    /// </summary>
+    public List<ICoin> Coins { get; set; } = [];
+
 
 
 }

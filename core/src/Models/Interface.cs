@@ -1,12 +1,57 @@
 using OpenCompany.Models;
+using OpenCompany.Models.Backend;
 
 namespace OpenCompany.Models.Interface;
 
+
+/// <summary>
+/// Objects that have sin affinities, like skills and passives.
+/// </summary>
 public interface ISinAffinity
 {
     
     SinAffinity SinAffinity { get; set; }
 
     SinAffinity GetSinAffinity();
+
+}
+
+/// <summary>
+/// Objects that are to be used as coin types.
+/// </summary>
+public interface ICoin
+{
+
+    // TODO: These methods should recieve the eventual SkillContext object.
+
+    /// <summary>
+    /// Used to determine whether or not the coin can be broken.
+    /// </summary>
+    /// <returns></returns>
+    bool CanBreak();
+
+    /// <summary>
+    /// Executes when the coin is broken.
+    /// </summary>
+    void OnBreak();
+
+    /// <summary>
+    /// Executes when flipped and decides the outcome of the flip.
+    /// </summary>
+    /// <returns></returns>
+    bool OnFlip();
+
+    /// <summary>
+    /// Executes the coin's effects post-flip.
+    /// </summary>
+    void OnUse();
+
+    /// <summary>
+    /// Applies the coin power.
+    /// </summary>
+    /// <param name="coinPower"></param>
+    /// <param name="context"></param>
+    /// <returns></returns>
+    decimal ApplyPower(decimal coinPower, SkillContext context);
 
 }
