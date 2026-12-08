@@ -76,7 +76,7 @@ public interface ITrigger: IEffect
 
     void Fire(EffectContext ctx);
 
-    new void Apply(EffectContext ctx)
+    void IEffect.Apply(EffectContext ctx)
     {
         Fire(ctx);
     }
