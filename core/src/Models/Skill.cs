@@ -7,7 +7,7 @@ namespace OpenCompany.Models;
 /// <summary>
 /// The base class for all Skills.
 /// </summary>
-public partial class Skill : ISinAffinity
+public partial class Skill : ISinAffinity, IEffectProvider
 {
     public Skill() {}
 
@@ -52,6 +52,9 @@ public partial class Skill : ISinAffinity
     */
 
     public List<IEffect> Effects { get; set; } = [];
+
+    public IEnumerable<IEffect> GetEffects()
+        => Effects;
 
     public SinAffinity GetSinAffinity()
         => SinAffinity;
