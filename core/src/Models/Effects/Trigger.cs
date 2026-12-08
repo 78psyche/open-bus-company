@@ -21,9 +21,18 @@ public partial class Trigger : ITrigger
     public List<IEffect> Effects { get; set; }
     public StringName Event { get; set; }
 
+    /// <summary>
+    /// Attempts to fire this Trigger if the conditions are correct.
+    /// </summary>
+    /// <param name="ctx"></param>
     public void Fire(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        if (ctx.Event != Event) return;
+
+        if (Conditions.Any(cond => !cond.Evaluate(ctx))) return;
+
+        foreach (var effect in Effects)
+            effect.Apply(ctx);
     }
 
     public void Apply(EffectContext ctx)
