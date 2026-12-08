@@ -12,6 +12,12 @@ public partial class Personality
     public delegate void LevelHandler(Personality target, int level);
 
     /// <summary>
+    /// Holds a weak reference to the CombatState which this Personality
+    /// is a part of.
+    /// </summary>
+    public WeakReference<CombatState>? State { get; set; }
+
+    /// <summary>
     /// Invoked when this Personalitý's level changes,
     /// </summary>
     public event LevelHandler? LevelChanged;
@@ -55,6 +61,9 @@ public partial class Personality
         } } = 1;
 
     public LevelledValue MaxHealth { get; set; } = new(100, 2.03m);
+
+
+
     /*
 
     Additional
