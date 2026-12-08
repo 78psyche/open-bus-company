@@ -63,12 +63,12 @@ public interface ICoin
 
 public interface IEffect
 {
-    
+    void Apply(EffectContext ctx); 
 }
 
 public interface ICondition
 {
-    
+    bool Evaluate(EffectContext ctx);
 }
 
 /// <summary>
