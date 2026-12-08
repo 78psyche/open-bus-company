@@ -24,7 +24,7 @@ public partial class SkillContext
 
     public Skill Skill { get; set; }
 
-    private CombatState State { get; }
+    public CombatState State { get; }
 
     public List<IGift> Gifts { get; private set; } = [];
 
