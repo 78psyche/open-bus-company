@@ -24,4 +24,6 @@ public partial class EffectContext
 
     public SkillContext? SkillContext { get; } = null;
 
+    public StringName Event { get; set; } = string.Empty;
+
 }
