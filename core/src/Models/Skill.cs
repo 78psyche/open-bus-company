@@ -59,5 +59,20 @@ public partial class Skill : ISinAffinity, IEffectProvider
     public SinAffinity GetSinAffinity()
         => SinAffinity;
 
+    /// <summary>
+    /// Generates a new SkillContext using the given information and begins use of the skill.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="targets"></param>
+    /// <returns></returns>
+    public SkillContext Use(Personality user, IEnumerable<Personality> targets)
+    {
+        if (user == null) throw new ArgumentNullException
+        (nameof(user), "Call to Skill.Use() without a valid user.");
+
+        if (targets.Count() == 0) throw new InvalidOperationException
+        ("Tried to use a skill without any targets!");
+
+    }
 
 }
