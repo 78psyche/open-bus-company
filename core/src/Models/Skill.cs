@@ -53,11 +53,9 @@ public partial class Skill : ISinAffinity, IEffectProvider
 
     public List<IEffect> Effects { get; set; } = [];
 
-    public IEnumerable<IEffect> GetEffects()
+    public virtual IEnumerable<IEffect> GetEffects()
         => Effects;
 
-    public SinAffinity GetSinAffinity()
+    public virtual SinAffinity GetSinAffinity()
         => SinAffinity;
-
-
 }
