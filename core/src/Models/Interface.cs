@@ -81,8 +81,6 @@ public interface ITrigger: IEffect
 
     List<IEffect> Effects { get; set; }
 
-    StringName Event { get; set; }
-
     void Fire(EffectContext ctx);
 
     void IEffect.Apply(EffectContext ctx)
