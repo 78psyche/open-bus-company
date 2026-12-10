@@ -57,7 +57,7 @@ public partial class Skill : IAffinityHolder, IEffectProvider
     public virtual IEnumerable<IEffect> GetEffects()
         => Effects;
 
-    public virtual Affinity GetSinAffinity()
+    public virtual Affinity GetAffinity()
         => Affinity;
 
     /// <summary>

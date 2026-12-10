@@ -13,7 +13,7 @@ public interface IAffinityHolder
     
     Affinity Affinity { get; set; }
 
-    Affinity GetSinAffinity();
+    Affinity GetAffinity();
 
 }
 
