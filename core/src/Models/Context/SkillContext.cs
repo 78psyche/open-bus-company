@@ -1,6 +1,7 @@
 using System;
 using OpenCompany.Models.Interface;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Backend.Cloner;
 
 namespace OpenCompany.Models.Context;
 
@@ -14,8 +15,10 @@ public partial class SkillContext
     )
     {
         User = user;
-        Targets = targets.ToList();
-        Skill = skill;
+        Targets = [.. targets];
+        BaseSkill = skill ?? throw new ArgumentNullException(nameof(skill));
+        Skill = Cloner.DeepClone(BaseSkill) ?? throw new InvalidOperationException
+        ($"Could not clone skill object from {BaseSkill}!");
         State = state;
     }
 
@@ -24,6 +27,8 @@ public partial class SkillContext
     public Personality User { get; set; }
 
     public Skill Skill { get; set; }
+
+    public Skill BaseSkill { get; }
 
     public CombatState State { get; }
 
