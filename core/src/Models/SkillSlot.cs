@@ -67,7 +67,7 @@ public partial class SkillSlot
 
     public virtual void SetPrimaryTarget(SkillSlot? slot)
     {
-        PrimaryTarget = slot ?? throw new ArgumentNullException(nameof(slot));
+        PrimaryTarget = slot;
         SlotTargeting?.Invoke(this, slot);
     } 
 
