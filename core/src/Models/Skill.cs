@@ -89,7 +89,7 @@ public partial class Skill : IAffinityHolder, IEffectProvider
     public virtual bool IsValid()
     {
         
-        // Skills must have more than one coin.
+        // Skills must have at least one coin.
         if (Coins.Count == 0) return false;
 
         return true;
