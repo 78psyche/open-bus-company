@@ -8,7 +8,7 @@ public partial class SkillContext
 {
 
     public SkillContext(Personality user, 
-    IEnumerable<Personality> targets, 
+    IEnumerable<SkillSlot> targets, 
     Skill skill,
     CombatState state
     )
@@ -19,7 +19,7 @@ public partial class SkillContext
         State = state;
     }
 
-    public List<Personality> Targets { get; set; } = [];
+    public List<SkillSlot> Targets { get; set; } = [];
 
     public Personality User { get; set; }
 

@@ -66,7 +66,7 @@ public partial class Skill : IAffinityHolder, IEffectProvider
     /// <param name="user"></param>
     /// <param name="targets"></param>
     /// <returns></returns>
-    public virtual SkillContext Use(Personality user, IEnumerable<Personality> targets, CombatState state)
+    public virtual SkillContext Use(Personality user, IEnumerable<SkillSlot> targets, CombatState state)
     {
         if (user == null) throw new ArgumentNullException
         (nameof(user), "Call to Skill.Use() without a valid user.");
