@@ -1,5 +1,6 @@
 Skill:
   name: "Whirlwind"
+  identifier: "OpenCompany:Whirlwind"
   coinPower: 4
   basePower: 3
   coins:
