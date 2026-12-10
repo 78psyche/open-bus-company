@@ -1,4 +1,5 @@
 using System;
+using OpenCompany.Models.Context;
 
 namespace OpenCompany.Models;
 
@@ -108,7 +109,7 @@ public partial class SkillSlot
     /// Allows effects to modify this skill slot's targets.
     /// </summary>
     /// <exception cref="NotImplementedException"></exception>
-    public virtual void ResolveTargets()
+    public virtual void ResolveTargets(EffectContext ctx)
     {
         throw new NotImplementedException();
     }
