@@ -37,8 +37,16 @@ public partial class SkillContext
     public List<ICoin> Coins
         => Skill.Coins;
 
-    public int CurrentCoin = 0;
+    public int Stage = 0;
 
     public bool IsResolved
-        => CurrentCoin > Coins.Count;
+        => Stage > Coins.Count;
+
+    /// <summary>
+    /// Advances the skill's stage and executes the next.
+    /// </summary>
+    public void Advance()
+    {
+        throw new NotImplementedException();
+    }
 }
