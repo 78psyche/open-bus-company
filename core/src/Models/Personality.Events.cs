@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Specialized;
+using OpenCompany.Models.Backend;
+
+namespace OpenCompany.Models;
+
+public partial class Personality
+{
+    public delegate void ChangeHandler(Personality target);
+
+    public delegate void SkillSlotHandler(Personality target, SkillSlot slot);
+
+    public delegate void LevelHandler(Personality target, int level);
+
+
+    /// <summary>
+    /// Invoked when this Personalitý's level changes,
+    /// </summary>
+    public event LevelHandler? LevelChanged;
+
+    /// <summary>
+    /// Invoked when this Personality has a positive level change.
+    /// </summary>
+    public event LevelHandler? LevelUp;
+
+    /// <summary>
+    /// Invoked when this Personality's skill slots change.
+    /// </summary>
+    public event ChangeHandler? SkillSlotsChanged;
+
+    /// <summary>
+    /// Invoked when this Personality gains a skill slot.
+    /// </summary>
+    public event SkillSlotHandler? SkillSlotAdded;
+
+    /// <summary>
+    /// Invoked when this Personality adds a skill to a skill slot.
+    /// </summary>
+    public event SkillSlotHandler? SkillAddedToSlot;
+
+    protected virtual void OnSkillSlotsChanged()
+        => SkillSlotsChanged?.Invoke(this);
+
+    protected virtual void OnSkillSlotAdded(SkillSlot slot)
+        => SkillSlotAdded?.Invoke(this, slot);
+}

@@ -10,24 +10,12 @@ namespace OpenCompany.Models;
 public partial class Personality
 {
 
-    public delegate void LevelHandler(Personality target, int level);
 
     /// <summary>
     /// Holds a weak reference to the CombatState which this Personality
     /// is a part of.
     /// </summary>
     public WeakReference<CombatState>? State { get; set; }
-
-    /// <summary>
-    /// Invoked when this Personalitý's level changes,
-    /// </summary>
-    public event LevelHandler? LevelChanged;
-
-    /// <summary>
-    /// Invoked when this Personality has a positive level change.
-    /// </summary>
-    public event LevelHandler? LevelUp;
-
     public Personality() {}
 
     /// <summary>
