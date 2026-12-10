@@ -103,5 +103,26 @@ public partial class Personality
 
     public int GetMaxHealth() => MaxHealth.GetValueAsInt(Level);
 
+    public bool InCombat
+        => State?.TryGetTarget(out _) == true;
+
+    /// <summary>
+    /// Adds a new SkillSlot to this personality, optionally with a Skill already assigned to it.
+    /// </summary>
+    /// <returns></returns>
+    public virtual SkillSlot AddSkillSlot(Skill? skill = null)
+    {
+        SkillSlot newSlot = new(this, skill);
+
+        SkillSlots.Add(newSlot);
+        OnSkillSlotAdded(newSlot);
+        OnSkillSlotsChanged();
+        return newSlot;
+    }
+
+    public int RollSlotSpeed(SkillSlot skillSlot)
+    {
+        throw new NotImplementedException();
+    }
 
 }
