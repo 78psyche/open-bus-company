@@ -10,6 +10,8 @@ public partial class Personality
 
     public delegate void SkillSlotHandler(Personality target, SkillSlot slot);
 
+    public delegate void SkillHandler(Personality target, Skill skill);
+
     public delegate void LevelHandler(Personality target, int level);
 
 
@@ -38,9 +40,17 @@ public partial class Personality
     /// </summary>
     public event SkillSlotHandler? SkillAddedToSlot;
 
+    /// <summary>
+    /// Invoked when this Personality uses a skill.
+    /// </summary>
+    public event SkillHandler? SkillUsed;
+
     protected virtual void OnSkillSlotsChanged()
         => SkillSlotsChanged?.Invoke(this);
 
     protected virtual void OnSkillSlotAdded(SkillSlot slot)
         => SkillSlotAdded?.Invoke(this, slot);
+
+    protected virtual void OnSkillUsed(Skill skill)
+        => SkillUsed?.Invoke(this, skill);
 }
