@@ -29,28 +29,28 @@ public interface ICoin
     /// Used to determine whether or not the coin can be broken.
     /// </summary>
     /// <returns></returns>
-    bool CanBreak();
+    bool CanBreak(EffectContext ctx);
 
     /// <summary>
     /// Executes when the coin is broken.
     /// </summary>
-    void OnBreak();
+    void OnBreak(EffectContext ctx);
 
     /// <summary>
     /// Breaks the coin.
     /// </summary>
-    void Break();
+    void Break(EffectContext ctx);
 
     /// <summary>
     /// Executes when flipped and decides the outcome of the flip.
     /// </summary>
     /// <returns></returns>
-    bool OnFlip();
+    bool OnFlip(EffectContext ctx);
 
     /// <summary>
     /// Executes the coin's effects post-flip.
     /// </summary>
-    void OnUse();
+    void OnUse(EffectContext ctx);
 
     /// <summary>
     /// Applies the coin power.
@@ -58,7 +58,13 @@ public interface ICoin
     /// <param name="coinPower"></param>
     /// <param name="context"></param>
     /// <returns></returns>
-    decimal ApplyPower(decimal coinPower, SkillContext context);
+    decimal ApplyPower(decimal coinPower, EffectContext ctx);
+
+    /// <summary>
+    /// Attempts to break another coin.
+    /// </summary>
+    /// <returns></returns>
+    bool DoBreak(ICoin coin, EffectContext ctx);
 
 }
 
