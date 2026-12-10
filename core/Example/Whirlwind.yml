@@ -3,9 +3,9 @@ Skill:
   coinPower: 4
   basePower: 3
   coins:
-    Coin,
-    Coin,
-    Coin,
+  - Coin
+  - Coin
+  - Coin
   damageType: "OpenCompany:Slash"
   affinity: "OpenCompany:Sloth"
 
