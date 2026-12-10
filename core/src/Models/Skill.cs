@@ -7,7 +7,7 @@ namespace OpenCompany.Models;
 /// <summary>
 /// The base class for all Skills.
 /// </summary>
-public partial class Skill : ISinAffinity, IEffectProvider
+public partial class Skill : IAffinityHolder, IEffectProvider
 {
     public Skill() {}
 
@@ -21,7 +21,7 @@ public partial class Skill : ISinAffinity, IEffectProvider
     /// </summary>
     public StringName Identifier { get; set; } = "open_company:new_skill";
 
-    public SinAffinity SinAffinity { get; set; }
+    public Affinity Affinity { get; set; }
 
     /* 
 
@@ -56,8 +56,8 @@ public partial class Skill : ISinAffinity, IEffectProvider
     public virtual IEnumerable<IEffect> GetEffects()
         => Effects;
 
-    public virtual SinAffinity GetSinAffinity()
-        => SinAffinity;
+    public virtual Affinity GetSinAffinity()
+        => Affinity;
 
     /// <summary>
     /// Generates a new SkillContext using the given information and begins use of the skill.
@@ -65,14 +65,33 @@ public partial class Skill : ISinAffinity, IEffectProvider
     /// <param name="user"></param>
     /// <param name="targets"></param>
     /// <returns></returns>
-    public SkillContext Use(Personality user, IEnumerable<Personality> targets)
+    public virtual SkillContext Use(Personality user, IEnumerable<Personality> targets, CombatState state)
     {
         if (user == null) throw new ArgumentNullException
         (nameof(user), "Call to Skill.Use() without a valid user.");
 
-        if (targets.Count() == 0) throw new InvalidOperationException
+        var targetsList = targets.ToList();
+
+        if (targetsList.Count() == 0) throw new InvalidOperationException
         ("Tried to use a skill without any targets!");
 
+        SkillContext ctx = new(user, targetsList, this, state);
+
+        return ctx;
+
     }
+
+    /// <summary>
+    /// Whether or not this skill could feasibly actually be used.
+    /// </summary>
+    /// <returns></returns>
+    public virtual bool IsValid()
+    {
+        
+        // Skills must have more than one coin.
+        if (Coins.Count == 0) return false;
+
+        return true;
+    }   
 
 }

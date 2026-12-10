@@ -5,14 +5,14 @@ namespace OpenCompany.Models.Interface;
 
 
 /// <summary>
-/// Objects that have sin affinities, like skills and passives.
+/// Objects that have element affinities, like skills and passives.
 /// </summary>
-public interface ISinAffinity
+public interface IAffinityHolder
 {
     
-    SinAffinity SinAffinity { get; set; }
+    Affinity Affinity { get; set; }
 
-    SinAffinity GetSinAffinity();
+    Affinity GetSinAffinity();
 
 }
 

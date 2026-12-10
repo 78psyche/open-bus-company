@@ -7,10 +7,10 @@ namespace OpenCompany.Models;
 /// <summary>
 /// The Sin Affinity.
 /// </summary>
-public readonly record struct SinAffinity
+public readonly record struct Affinity
 {
 
-    public SinAffinity(StringName identifier, String name, String hexColor) 
+    public Affinity(StringName identifier, String name, String hexColor) 
     {
         Identifier = identifier;
         Name = name;
@@ -23,7 +23,7 @@ public readonly record struct SinAffinity
 
     public StringName Identifier { get; }
 
-    public bool Equals(SinAffinity other) 
+    public bool Equals(Affinity other) 
         => Identifier == other.Identifier;
 
     public override int GetHashCode()
