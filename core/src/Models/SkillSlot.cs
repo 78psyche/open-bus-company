@@ -18,7 +18,7 @@ public partial class SkillSlot
     /// <summary>
     /// Invoked when this slot targets another.
     /// </summary>
-    public event Action<SkillSlot, SkillSlot>? SlotTargeting;
+    public event Action<SkillSlot, SkillSlot?>? SlotTargeting;
 
     public event ChangeHandler? TargetsChanged;
 
@@ -68,6 +68,9 @@ public partial class SkillSlot
     public virtual void SetPrimaryTarget(SkillSlot? slot)
     {
         PrimaryTarget = slot;
+
+        if (slot != null) slot.RegisterIncomingTarget(this);
+
         SlotTargeting?.Invoke(this, slot);
     } 
 
@@ -76,6 +79,7 @@ public partial class SkillSlot
         if (slot == null) throw new ArgumentNullException(nameof(slot));
 
         SecondaryTargets.Add(slot);
+        slot.RegisterIncomingTarget(this);
         SlotTargeting?.Invoke(this, slot);
         TargetsChanged?.Invoke(this);
     }
