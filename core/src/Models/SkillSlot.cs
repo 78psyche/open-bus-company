@@ -13,7 +13,7 @@ public partial class SkillSlot
     /// <summary>
     /// Invoked when this skill slot is targeted.
     /// </summary>
-    public event ChangeHandler? SlotTargted;
+    public event ChangeHandler? SlotTargeted;
 
     /// <summary>
     /// Invoked when this slot targets another.
@@ -54,13 +54,18 @@ public partial class SkillSlot
     /// </summary>
     private List<SkillSlot> SecondaryTargets { get; set;} = [];
 
+    /// <summary>
+    /// The skill slot that is targeting this slot.
+    /// </summary>
+    private WeakReference<SkillSlot>? Incoming { get; set; } = null;
+
     public int Speed { get; set; }
 
     public int Weight { get; set; } = 1;
 
     public Skill? Skill { get; set; }
 
-    public virtual void SetPrimaryTarget(SkillSlot slot)
+    public virtual void SetPrimaryTarget(SkillSlot? slot)
     {
         PrimaryTarget = slot ?? throw new ArgumentNullException(nameof(slot));
         SlotTargeting?.Invoke(this, slot);
@@ -68,6 +73,8 @@ public partial class SkillSlot
 
     public virtual void AddSecondaryTarget(SkillSlot slot)
     {
+        if (slot == null) throw new ArgumentNullException(nameof(slot));
+
         SecondaryTargets.Add(slot);
         SlotTargeting?.Invoke(this, slot);
         TargetsChanged?.Invoke(this);
@@ -79,9 +86,43 @@ public partial class SkillSlot
         TargetsChanged?.Invoke(this);
     }
 
+    /// <summary>
+    /// Clears all of this skill slot's targets.
+    /// </summary>
+    public virtual void ClearTargets()
+    {
+        SetPrimaryTarget(null);
+        ClearSecondaryTargets();
+    }
+
     public virtual void RollSpeed()
     {
         Speed = Owner.RollSlotSpeed(this);
     }
 
-}
+    /// <summary>
+    /// Allows effects to modify this skill slot's targets.
+    /// </summary>
+    /// <exception cref="NotImplementedException"></exception>
+    public virtual void ResolveTargets()
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// Registers the incoming target to this skill slot's weak reference.
+    /// </summary>
+    /// <param name="incomingTargeter"></param>
+    public virtual void RegisterIncomingTarget(SkillSlot incomingTargeter)
+    {
+
+        var weakRef = new WeakReference<SkillSlot>(
+        incomingTargeter 
+        ?? throw new ArgumentNullException(nameof(incomingTargeter))
+        );
+
+        Incoming = weakRef;
+        SlotTargeted?.Invoke(incomingTargeter);
+    }
+
+} 
