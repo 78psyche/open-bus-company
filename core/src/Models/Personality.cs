@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Specialized;
 using OpenCompany.Models.Backend;
 
 namespace OpenCompany.Models;
@@ -62,7 +63,23 @@ public partial class Personality
 
     public LevelledValue MaxHealth { get; set; } = new(100, 2.03m);
 
+    public decimal Health { get; set; }
 
+    /* 
+
+    Skills
+
+    */
+
+    /// <summary>
+    /// This Personality's skills and their amounts.
+    /// </summary>
+    public OrderedDictionary Skills { get; set; } = [];
+
+    /// <summary>
+    /// This Personality's available skill slots.
+    /// </summary>
+    protected List<SkillSlot> SkillSlots { get; } = [];
 
     /*
 
