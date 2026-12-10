@@ -1,7 +1,8 @@
 using System;
 using OpenCompany.Models.Interface;
+using OpenCompany.Models.Backend;
 
-namespace OpenCompany.Models.Backend;
+namespace OpenCompany.Models.Context;
 
 public partial class EffectContext
 {

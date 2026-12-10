@@ -1,5 +1,6 @@
 using System;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Context;
 using OpenCompany.Models.Interface;
 
 namespace OpenCompany.Models.Coin;
