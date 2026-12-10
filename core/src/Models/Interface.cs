@@ -90,6 +90,16 @@ public interface ICondition
     bool Evaluate(EffectContext ctx);
 }
 
+/// <summary>
+/// Modifies combat effects before and after they're applied.
+/// </summary>
+public interface IEffectModifier
+{
+    void PreApply(EffectContext ctx, IList<IEffect> effects);
+
+    void PostApply(EffectContext ctx, IList<IEffect> effects);
+}
+
 public interface IEffectProvider
 {
     IEnumerable<IEffect> GetEffects();

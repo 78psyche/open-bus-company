@@ -28,4 +28,11 @@ public partial class SkillContext
 
     public List<IGift> Gifts { get; private set; } = [];
 
+    public List<ICoin> Coins
+        => Skill.Coins;
+
+    public int CurrentCoin = 0;
+
+    public bool IsResolved
+        => CurrentCoin > Coins.Count;
 }
