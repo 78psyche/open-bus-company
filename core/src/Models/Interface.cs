@@ -75,7 +75,7 @@ public interface IEffect
     void Apply(EffectContext ctx); 
 }
 
-public interface ITrigger: IEffect
+public interface IConditionalEffect: IEffect
 {
     List<ICondition> Conditions { get; set; }
 
