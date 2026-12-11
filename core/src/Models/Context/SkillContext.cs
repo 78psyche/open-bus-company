@@ -5,6 +5,10 @@ using OpenCompany.Models.Backend.Cloner;
 
 namespace OpenCompany.Models.Context;
 
+/// <summary>
+/// Created when a skill is first used and holds information about a single skill usage,
+/// and use to calculate its results.
+/// </summary>
 public partial class SkillContext
 {
 
