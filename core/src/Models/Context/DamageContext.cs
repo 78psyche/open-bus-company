@@ -41,11 +41,13 @@ public partial class DamageContext
 
     public event Action<DamageContext, Personality, Personality?>? DealtDamage;
 
-    /
-    public void InflictFixed();
+    public void InflictFixed()
+    {
+        
+    }
 
-    public void InflictPortion();
-
-    
-
+    public void InflictPortion()
+    {
+        
+    }
 }

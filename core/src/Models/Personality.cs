@@ -118,10 +118,14 @@ public partial class Personality
 
     public void HurtFixed()
     {
+        
     }
+
+
 
     public void ApplyDamage()
     {
+        
     }
 
     /// <summary>
