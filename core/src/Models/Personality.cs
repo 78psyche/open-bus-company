@@ -51,7 +51,7 @@ public partial class Personality
 
     public LevelledValue MaxHealth { get; set; } = new(100, 2.03m);
 
-    public decimal Health { get; set; }
+    public decimal Health { get; protected set; }
 
     /* 
 
@@ -91,6 +91,9 @@ public partial class Personality
 
     public int GetMaxHealth() => MaxHealth.GetValueAsInt(Level);
 
+    public bool IsAlive
+        => Health > 0;
+
     public bool InCombat
         => State?.TryGetTarget(out _) == true;
 
@@ -111,6 +114,34 @@ public partial class Personality
     public int RollSlotSpeed(SkillSlot skillSlot)
     {
         throw new NotImplementedException();
+    }
+
+    public void HurtFixed()
+    {
+    }
+
+    public void ApplyDamage()
+    {
+    }
+
+    /// <summary>
+    /// Called when this Personality dies.
+    /// </summary>
+    public void Death(StringName source = default(StringName))
+    {
+        Died?.Invoke(this, source);
+    }
+
+    /// <summary>
+    /// Sets this personality's health, 
+    /// and kills them if the value is below or equal to zero.
+    /// </summary>
+    /// <param name="newHealth"></param>
+    /// <param name="source"></param>
+    public void SetHealth(decimal newHealth, StringName source = default(StringName))
+    {
+        Health = newHealth;
+        if (Health <= 0) Death(source);
     }
 
 }
