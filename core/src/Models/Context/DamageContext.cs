@@ -9,7 +9,7 @@ public partial class DamageContext
 
     public DamageContext(decimal baseDamage, Personality target)
     {
-        BaseDamage = baseDamage < 0.0m ? baseDamage : throw new InvalidOperationException
+        BaseDamage = baseDamage > 0.0m ? baseDamage : throw new InvalidOperationException
         (@$"Created a damage context with less-than-zero base damage of {baseDamage}!
         Variable name: {nameof(baseDamage)}.");
         Target = target ?? throw new ArgumentNullException(nameof(target));
