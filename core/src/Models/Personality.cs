@@ -51,7 +51,7 @@ public partial class Personality
 
     public LevelledValue MaxHealth { get; set; } = new(100, 2.03m);
 
-    public decimal Health { get; protected set; }
+    public decimal Health { get; private set; }
 
     /* 
 
@@ -116,9 +116,15 @@ public partial class Personality
         throw new NotImplementedException();
     }
 
-    public void HurtFixed()
+    /// <summary>
+    /// Damages this unit by the given amount without modifying the
+    /// final damage value. Allows an optional source specification.
+    /// </summary>
+    public virtual void HurtFixed(decimal damage, StringName source = default)
     {
-        
+        if (damage < 0.0m) throw new ArgumentOutOfRangeException(nameof(damage));
+
+        SetHealth(Health - damage, source);
     }
 
 
@@ -129,11 +135,11 @@ public partial class Personality
     }
 
     /// <summary>
-    /// Called when this Personality dies.
+    /// Kills this Personality.
     /// </summary>
-    public void Death(StringName source = default(StringName))
+    public void Die()
     {
-        Died?.Invoke(this, source);
+        SetHealth(0.0m);
     }
 
     /// <summary>
@@ -142,10 +148,12 @@ public partial class Personality
     /// </summary>
     /// <param name="newHealth"></param>
     /// <param name="source"></param>
-    public void SetHealth(decimal newHealth, StringName source = default(StringName))
+    public void SetHealth(decimal newHealth, StringName source = default)
     {
+        if (newHealth == Health) return;
+
         Health = newHealth;
-        if (Health <= 0) Death(source);
+        if (Health <= 0) OnDeath(source);
     }
 
 }
