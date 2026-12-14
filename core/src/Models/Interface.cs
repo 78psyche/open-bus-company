@@ -119,3 +119,13 @@ public interface IGift
     IEnumerable<IEffect> GetEffects(CombatState state);
 
 }
+
+/// <summary>
+/// An interface for all status effects that attach to Personalities.
+/// </summary>
+public interface IStatus: IEffectProvider
+{
+    public Personality Subject { get; protected set; }
+
+
+}
