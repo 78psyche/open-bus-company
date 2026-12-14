@@ -1,6 +1,5 @@
 using System;
 using OpenCompany.Models.Interface;
-using OpenCompany.Models.Backend;
 using OpenCompany.Models.Backend.Cloner;
 
 namespace OpenCompany.Models.Context;
@@ -12,8 +11,8 @@ namespace OpenCompany.Models.Context;
 public partial class SkillContext
 {
 
-    public SkillContext(Personality user, 
-    IEnumerable<SkillSlot> targets, 
+    public SkillContext(Personality user,
+    IEnumerable<SkillSlot> targets,
     Skill skill,
     CombatState state
     )
@@ -45,6 +44,25 @@ public partial class SkillContext
 
     public bool IsResolved
         => Stage > Coins.Count;
+
+    /// <summary>
+    /// Creates a damage context for a target of this skill use.
+    /// </summary>
+    /// <returns>
+    /// An uncalculated damage context associated with this skill use.
+    /// </returns>
+    public DamageContext CreateDamage(
+        decimal baseDamage,
+        SkillSlot targetSlot,
+        int divisions = 1,
+        ClashContext? clash = null)
+    => new(baseDamage, targetSlot, divisions)
+        {
+            SkillContext = this,
+            Attacker = User,
+            Source = Skill.Identifier,
+            ClashContext = clash
+        };
 
     /// <summary>
     /// Advances the skill's stage and executes the next.
