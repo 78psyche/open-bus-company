@@ -25,6 +25,11 @@ public partial class EffectContext
 
     public SkillContext? SkillContext { get; } = null;
 
+    /// <summary>
+    /// The hit being modified, or null for effects outside a damage calculation.
+    /// </summary>
+    public DamageContext? DamageContext { get; set; }
+
     public StringName Event { get; set; } = string.Empty;
 
 }
