@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Specialized;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Context;
 
 namespace OpenCompany.Models;
 
@@ -117,21 +118,32 @@ public partial class Personality
     }
 
     /// <summary>
-    /// Damages this unit by the given amount without modifying the
-    /// final damage value. Allows an optional source specification.
+    /// Subtracts an exact amount of HP without evaluating damage modifiers.
     /// </summary>
+    /// <param name="damage">Nonnegative HP loss.</param>
+    /// <param name="source">Optional identifier credited for a lethal hit.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Damage is negative.</exception>
     public virtual void HurtFixed(decimal damage, StringName source = default)
     {
-        if (damage < 0.0m) throw new ArgumentOutOfRangeException(nameof(damage));
+        if (damage < 0m)
+            throw new ArgumentOutOfRangeException(nameof(damage));
 
         SetHealth(Health - damage, source);
     }
 
-
-
-    public void ApplyDamage()
+    /// <summary>
+    /// Receives one calculated normal damage application from the targeted slot.
+    /// </summary>
+    /// <param name="hit">The hit that allocated this damage.</param>
+    /// <param name="damage">HP allocated to this application, excluding previous divisions.</param>
+    protected internal virtual void ApplyDamage(DamageContext hit, decimal damage)
     {
-        
+        StringName source = hit.Source;
+        if (source == default(StringName) && hit.Attacker != null)
+            source = hit.Attacker.Identifier;
+
+        // The hit has already applied all modifiers. Only the HP change remains.
+        HurtFixed(damage, source);
     }
 
     /// <summary>
@@ -143,17 +155,16 @@ public partial class Personality
     }
 
     /// <summary>
-    /// Sets this personality's health, 
-    /// and kills them if the value is below or equal to zero.
+    /// Changes HP and reports death only when a living personality reaches zero or below.
     /// </summary>
-    /// <param name="newHealth"></param>
-    /// <param name="source"></param>
+    /// <param name="newHealth">New HP, including any negative overkill.</param>
+    /// <param name="source">Optional identifier responsible for the change.</param>
     public void SetHealth(decimal newHealth, StringName source = default)
     {
-        if (newHealth == Health) return;
-
+        bool wasAlive = IsAlive;
         Health = newHealth;
-        if (Health <= 0) OnDeath(source);
+        if (wasAlive && !IsAlive)
+            OnDeath(source);
     }
 
 }
