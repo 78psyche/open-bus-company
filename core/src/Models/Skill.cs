@@ -10,7 +10,7 @@ namespace OpenCompany.Models;
 /// </summary>
 public partial class Skill : IAffinityHolder, IEffectProvider
 {
-    public Skill() {}
+    public Skill() { }
 
     /// <summary>
     /// What this Skill is called.
@@ -52,10 +52,24 @@ public partial class Skill : IAffinityHolder, IEffectProvider
 
     */
 
-    public List<IEffect> Effects { get; set; } = [];
+    /// <summary>
+    /// Skill-wide effects. 
+    /// Per-coin effects should be created in each Coin.
+    /// </summary>
+    public Dictionary<StringName, List<IEffect>> Effects = [];
 
-    public virtual IEnumerable<IEffect> GetEffects()
-        => Effects;
+    /// <summary>
+    /// Retrieves all effects for the given eventName,
+    /// or skill-wide effects if none is specified. 
+    /// </summary>
+    /// <param name="eventName"></param>
+    /// <returns></returns>
+    public virtual IEnumerable<IEffect> GetEffects(StringName eventName)
+    {
+        return Effects.TryGetValue(eventName, out var effects)
+            ? effects
+            : [];
+    }
 
     public virtual Affinity GetAffinity()
         => Affinity;
@@ -88,11 +102,11 @@ public partial class Skill : IAffinityHolder, IEffectProvider
     /// <returns></returns>
     public virtual bool IsValid()
     {
-        
+
         // Skills must have at least one coin.
         if (Coins.Count == 0) return false;
 
         return true;
-    }   
+    }
 
 }
