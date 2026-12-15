@@ -4,28 +4,32 @@ using OpenCompany.Models.Backend;
 
 namespace OpenCompany.Models.Context;
 
-public partial class EffectContext
+public partial class EffectContext(CombatState state, object? source = null)
 {
-    public EffectContext(CombatState state, Object? source = null)
+    public EffectContext(CombatState state, SkillContext skillContext, object? source = null)
+        : this(state, source)
     {
-        State = state;
-        Source = source;
-    }
-
-    public EffectContext(CombatState state, SkillContext skillContext, Object? source = null)
-    {
-        State = state;
         SkillContext = skillContext;
-        Source = source;
     }
 
-    public object? Source { get; }
+    public EffectContext
+        (
+        CombatState state,
+        SkillContext skillContext,
+        IEnumerable<IEffect> effects,
+        object? source = null
+        ) : this(state, skillContext, source)
+    {
+        QueuedEffects.AddRange(effects);
+    }
+
+    public object? Source { get; } = source;
 
 
     /// <summary>
     /// A persistent reference to the current combat state.
     /// </summary>
-    public CombatState State { get; }
+    public CombatState State { get; } = state;
 
     /// <summary>
     /// The skill being modified, or null for effects outside a skill usage.
