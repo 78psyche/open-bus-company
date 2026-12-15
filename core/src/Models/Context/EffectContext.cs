@@ -48,22 +48,45 @@ public partial class EffectContext
 
     public void CompleteQueuedEffects()
     {
-        List<IEffectModifier> effectModifiers = (List<IEffectModifier>)QueuedEffects.Where(e => e is IEffectModifier);
+        if (QueuedEffects.Count == 0) return;
+
+        List<IEffect> queue = [.. QueuedEffects.OrderBy(e => e.Priority)];
+
+        List<IEffectModifier> effectModifiers = QueuedEffects
+        .OfType<IEffectModifier>().ToList();
 
         foreach (IEffectModifier effectModifier in effectModifiers)
-        {
             effectModifier.PreApply(this, QueuedEffects);
-        }
 
-        foreach (IEffect effect in QueuedEffects)
-        {
-            effect.Apply(this);
-        }
+        foreach (IEffect effect in queue)
+            ApplyQueuedEffect(effect);
 
         foreach (IEffectModifier effectModifier in effectModifiers)
             effectModifier.PostApply(this, CompletedEffects);
+    }
+
+    /// <summary>
+    /// Queues a single effect to be applied the next time all effects are completed.
+    /// </summary>
+    public void QueueEffect(IEffect effect)
+        => QueuedEffects.Add(effect);
+
+    /// <summary>
+    /// Queues a number of effects to be applied the next time all effects are completed.
+    /// </summary>
+    public void QueueEffects(IEnumerable<IEffect> effects)
+        => QueuedEffects.Concat(effects);
 
 
+    /// <summary>
+    /// Applies the given effect, sourced from the queue, and moves it to 
+    /// CompletedEffects.
+    /// </summary>
+    private void ApplyQueuedEffect(IEffect effect)
+    {
+        effect.Apply(this);
+        QueuedEffects.Remove(effect);
+        CompletedEffects.Add(effect);
     }
 
 }
