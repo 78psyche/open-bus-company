@@ -17,7 +17,7 @@ public partial class Status : IStatus
         AttachToSubject(personality);
     }
 
-   public Personality Subject { get; set; } = null!;
+    public Personality Subject { get; set; } = null!;
 
     /// <summary>
     /// The status effect's name.
@@ -32,10 +32,18 @@ public partial class Status : IStatus
 
     public int Count { get; set; } = 0;
 
-    public List<StatusEffect> Effects { get; } = [];
+    public Dictionary<StringName, IList<IEffect>> Effects { get; } = [];
 
-    public IEnumerable<IEffect> GetEffects()
-        => Effects;
+    /// <summary>
+    /// Retrieves all effects for the given eventName,
+    /// or skill-wide effects if none is specified. 
+    /// </summary>
+    public virtual IEnumerable<IEffect> GetEffects(StringName eventName)
+    {
+        return Effects.TryGetValue(eventName, out var effects)
+            ? effects
+            : [];
+    }
 
     public void AttachToSubject(Personality subject)
     {
@@ -56,7 +64,7 @@ public partial class StatusEffect : IEffect
 
     public Status Owner { get; }
 
-    public Personality Subject 
+    public Personality Subject
         => Owner.Subject;
 
     public List<IEffect> Effects { get; set; } = [];
