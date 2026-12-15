@@ -98,7 +98,7 @@ public interface ICondition
 /// <summary>
 /// Modifies combat effects before and after they're applied.
 /// </summary>
-public interface IEffectModifier
+public interface IEffectModifier : IEffect
 {
     void PreApply(EffectContext ctx, IList<IEffect> effects);
 
