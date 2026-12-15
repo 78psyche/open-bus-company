@@ -16,21 +16,30 @@ public readonly record struct StringName
 
     public string Name { get; }
 
+    public static StringName Empty { get; }
+        = new(string.Empty);
+
+    public bool IsNullOrEmpty()
+        => string.IsNullOrEmpty(Name);
+
     public bool Equals(StringName other)
-        => ReferenceEquals(Name, other.Name);
+        => string.Equals(Name ?? string.Empty, other.Name ?? string.Empty,
+            StringComparison.Ordinal);
 
     public override int GetHashCode()
-        => Name?.GetHashCode() ?? 0;
+        => (Name ?? string.Empty).GetHashCode();
 
     public override string ToString()
         => Name ?? string.Empty;
 
-    public static implicit operator 
+
+
+    public static implicit operator
     StringName(string name)
         => new(name);
 
     public static implicit operator
-    string(StringName name) 
+    string(StringName name)
         => name.Name;
 
 }
