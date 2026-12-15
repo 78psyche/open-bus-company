@@ -50,6 +50,12 @@ public partial class EffectContext(CombatState state, object? source = null)
     /// </summary>
     public List<IEffect> QueuedEffects { get; set; } = [];
 
+    /// <summary>
+    /// All effects stored in this EffectContext.
+    /// </summary>
+    public IEnumerable<IEffect> AllEffects
+        => QueuedEffects.Concat(CompletedEffects);
+
     public void CompleteQueuedEffects()
     {
         if (QueuedEffects.Count == 0) return;
@@ -84,7 +90,6 @@ public partial class EffectContext(CombatState state, object? source = null)
     /// </summary>
     public void QueueEffects(IEnumerable<IEffect> effects)
         => QueuedEffects.AddRange(effects);
-
 
     /// <summary>
     /// Applies the given effect, sourced from the queue, and moves it to 
