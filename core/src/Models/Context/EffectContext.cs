@@ -50,13 +50,15 @@ public partial class EffectContext
     {
         if (QueuedEffects.Count == 0) return;
 
-        List<IEffect> queue = [.. QueuedEffects.OrderBy(e => e.Priority)];
+        QueuedEffects = QueuedEffects.OrderBy(e => e.Priority).ToList();
 
         List<IEffectModifier> effectModifiers = QueuedEffects
         .OfType<IEffectModifier>().ToList();
 
         foreach (IEffectModifier effectModifier in effectModifiers)
             effectModifier.PreApply(this, QueuedEffects);
+
+        List<IEffect> queue = [.. QueuedEffects.OrderBy(e => e.Priority)];
 
         foreach (IEffect effect in queue)
             ApplyQueuedEffect(effect);
@@ -75,7 +77,7 @@ public partial class EffectContext
     /// Queues a number of effects to be applied the next time all effects are completed.
     /// </summary>
     public void QueueEffects(IEnumerable<IEffect> effects)
-        => QueuedEffects.Concat(effects);
+        => QueuedEffects.AddRange(effects);
 
 
     /// <summary>
