@@ -107,7 +107,15 @@ public interface IEffectModifier
 
 public interface IEffectProvider
 {
-    IEnumerable<IEffect> GetEffects();
+    /// <summary>
+    /// Retrieves the events from this provider using the
+    /// given eventName.
+    /// </summary>
+    /// <param name="eventName">
+    /// The name of the event, used for filtering.
+    /// </param>
+    /// <returns></returns>
+    IEnumerable<IEffect> GetEffects(StringName eventName);
 }
 
 /// <summary>
