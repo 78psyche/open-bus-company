@@ -52,8 +52,10 @@ public partial class EffectContext
 
         QueuedEffects = QueuedEffects.OrderBy(e => e.Priority).ToList();
 
-        List<IEffectModifier> effectModifiers = QueuedEffects
-        .OfType<IEffectModifier>().ToList();
+        IEnumerable<IEffectModifier> effectModifiers = QueuedEffects
+        .OfType<IEffectModifier>()
+        .OrderBy(e => e.Priority)
+        .ToList();
 
         foreach (IEffectModifier effectModifier in effectModifiers)
             effectModifier.PreApply(this, QueuedEffects);
