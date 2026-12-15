@@ -20,7 +20,7 @@ public interface IAffinityHolder
 /// <summary>
 /// Objects that are to be used as coin types.
 /// </summary>
-public interface ICoin
+public interface ICoin : IEffectProvider
 {
 
     // TODO: These methods should recieve the eventual SkillContext object.

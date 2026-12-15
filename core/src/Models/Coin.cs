@@ -9,10 +9,8 @@ namespace OpenCompany.Models.Coin;
 /// A base implementation of ICoin using the standard
 /// coin model.
 /// </summary>
-public partial class Coin : ICoin, IEffectProvider
+public partial class Coin : ICoin
 {
-
-    public List<IEffect> Effects { get; set; } = [];
 
     public decimal ApplyPower(decimal coinPower, EffectContext context)
     {
@@ -49,10 +47,10 @@ public partial class Coin : ICoin, IEffectProvider
         throw new NotImplementedException();
     }
 
-    IEnumerable<IEffect> GetEffects() => Effects;
+    public Dictionary<StringName, List<IEffect>> Effects { get; set; } = [];
 
-    IEnumerable<IEffect> IEffectProvider.GetEffects()
+    public IEnumerable<IEffect> GetEffects(StringName eventName)
     {
-        return GetEffects();
+        return Effects.TryGetValue(eventName, out var effects) ? effects : [];
     }
 }
