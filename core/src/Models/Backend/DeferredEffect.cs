@@ -26,39 +26,54 @@ public enum DeferFlags
 /// </summary>
 public interface IDeferredEffect : IEffect
 {   
+    /// <summary>
+    /// The event that will trigger this DeferredEffect's execution.
+    /// </summary>
     StringName EventName { get; set; }
 
+    /// <summary>
+    /// Flags that configure DeferredEffect behavior.
+    /// </summary>
     DeferFlags DeferFlags { get; set; }
 
+    /// <summary>
+    /// Whether or not this DeferredEffect is to be executed at the current moment.
+    /// </summary>
+    /// <param name="ctx">The current effect context.</param>
+    /// <param name="eventName">The event</param>
+    /// <returns></returns>
     bool TryForExecute(EffectContext ctx, StringName eventName);
 
+    /// <summary>
+    /// Activates this DeferredEffect.
+    /// </summary>
+    /// <param name="ctx"></param>
+    /// <param name="eventName"></param>
     void Execute (EffectContext ctx, StringName eventName);
 
     void IEffect.Apply(EffectContext ctx)
     {
-        ctx.State.DeferEffect(this, DeferFlags, EventName);
+        ctx.State.DeferEffect(this, DeferFlags);
     }
 }
 
-public class DeferredEntry
-{
-    
-    public DeferredEntry(
-        DeferFlags flags,
-        StringName eventName,
-        IDeferredEffect effect
+/// <summary>
+/// A entry in a list of deferred effects.
+/// </summary>
+/// <param name="flags">Optional parameters for configuring effect deferral.</param>
+/// <param name="eventName">The event name that this effect is to be triggered on.</param>
+/// <param name="effect"></param>
+public class DeferredEntry(
+    DeferFlags flags,
+    StringName eventName,
+    IDeferredEffect effect
     )
-    {
-        Flags = flags;
-        EventName = eventName;
-        Effect = effect;
-    }
+{
+    public DeferFlags Flags { get; } = flags;
 
-    public DeferFlags Flags { get; } = DeferFlags.None;
+    public StringName EventName { get; } = eventName;
 
-    public StringName EventName { get; } = StringName.Empty;
-
-    public IDeferredEffect Effect { get; } 
+    public IDeferredEffect Effect { get; } = effect;
 
     public int Priority 
         => Effect.Priority;
@@ -68,5 +83,14 @@ public class DeferredEntry
     
     public void Execute(EffectContext ctx, StringName eventName)
         => Effect.Execute(ctx, eventName);
+
+    /// <summary>
+    /// Whether the DeferredEntry is valid for addition to a list.
+    /// </summary>
+    /// <returns>True if valid, else false.</returns>
+    public bool IsValid()
+    {
+        return Effect != null && !EventName.IsNullOrEmpty();
+    }
 
 }
