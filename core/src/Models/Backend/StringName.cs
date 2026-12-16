@@ -9,37 +9,39 @@ namespace OpenCompany.Models.Backend;
 /// </summary>
 public readonly record struct StringName
 {
+
+    private readonly string? _name;
+    
     public StringName(string name)
     {
-        Name = string.Intern(name);
+        if (name is null)
+            throw new ArgumentNullException(nameof(name));
+
+        _name = string.Intern(name);
     }
+    
+    public string Name => _name ?? string.Empty;
 
-    public string Name { get; }
-
-    public static StringName Empty { get; }
-        = new(string.Empty);
+    public static StringName Empty => default;
 
     public bool IsNullOrEmpty()
-        => string.IsNullOrEmpty(Name);
+        => string.IsNullOrEmpty(_name);
 
     public bool Equals(StringName other)
-        => string.Equals(Name ?? string.Empty, other.Name ?? string.Empty,
-            StringComparison.Ordinal);
+        => string.Equals(Name, other.Name, StringComparison.Ordinal);
 
     public override int GetHashCode()
-        => (Name ?? string.Empty).GetHashCode();
+        => StringComparer.Ordinal.GetHashCode(Name);
 
     public override string ToString()
-        => Name ?? string.Empty;
+        => Name;
 
 
 
-    public static implicit operator
-    StringName(string name)
+    public static implicit operator StringName(string name)
         => new(name);
 
-    public static implicit operator
-    string(StringName name)
+    public static implicit operator string(StringName name)
         => name.Name;
 
 }
