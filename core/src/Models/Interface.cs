@@ -135,5 +135,13 @@ public interface IStatus: IEffectProvider
 {
     public Personality Subject { get; protected set; }
 
+}
 
+/// <summary>
+/// An interface for Effects that can be previewed without
+/// permanent changes to the game state.
+/// </summary>
+public interface IPreviewEffect: IEffect
+{
+    void PreviewApply(EffectContext ctx);
 }
