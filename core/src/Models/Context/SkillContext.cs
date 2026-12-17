@@ -71,4 +71,22 @@ public partial class SkillContext
     {
         throw new NotImplementedException();
     }
+
+    /// <summary>
+    /// Returns the final power of a simple roll.
+    /// </summary>
+    /// <returns></returns>
+    public int Roll()
+    {
+        
+    }
+
+    /// <summary>
+    /// Previews how much damage this skill is estimated to do.
+    /// </summary>
+    /// <returns></returns>
+    public int EvaluateDamage()
+    {
+        var damageContext = CreateDamage();
+    }
 }

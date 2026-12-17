@@ -1,5 +1,6 @@
 using System;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Backend.Cloner;
 using OpenCompany.Models.Context;
 using OpenCompany.Models.Interface;
 
@@ -107,6 +108,28 @@ public partial class Skill : IAffinityHolder, IEffectProvider
         if (Coins.Count == 0) return false;
 
         return true;
+    }
+
+    /// <summary>
+    /// Returns a deep clone of this Skill.
+    /// </summary>
+    /// <returns></returns>
+    public Skill? GetClone()
+        => Cloner.DeepClone(this);
+
+    /// <summary>
+    /// Rolls a final power value, optionally using sanity value.
+    /// Does not use CombatState.RNG. For this use CombatState.Roll().
+    /// Also does not queue effects.
+    /// </summary>
+    /// <param name="sanity"></param>
+    public int Roll(int sanity = 0)
+    {
+        var sp = Math.Clamp(sanity, -45, 45);
+        Random rng = new();
+
+        var goal = 50 + sp;
+        
     }
 
 }
