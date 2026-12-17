@@ -53,7 +53,7 @@ public interface IDeferredEffect : IEffect
 
     void IEffect.Apply(EffectContext ctx)
     {
-        ctx.State.DeferEffect(this, DeferFlags);
+        ctx.State.RegisterDeferredEntry(this, DeferFlags);
     }
 }
 
@@ -68,6 +68,8 @@ public class DeferredEntry(
     StringName eventName,
     IDeferredEffect effect
     )
+    
+
 {
     public DeferFlags Flags { get; } = flags;
 
