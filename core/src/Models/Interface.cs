@@ -64,7 +64,16 @@ public interface ICoin : IEffectProvider
     /// Attempts to break another coin.
     /// </summary>
     /// <returns></returns>
-    bool DoBreak(ICoin coin, EffectContext ctx);
+    void DoBreak(ICoin coin, EffectContext ctx);
+
+    /// <summary>
+    /// Rolls this coin and attempts to check for heads.
+    /// Uses the given random property, or a completely new one if null.
+    /// </summary>
+    /// <returns>True if heads, false if otherwise.</returns>
+    bool Roll(Random? random = null, int sanity = 0);
+
+    decimal GetHeadsChance(int sanity = 0);
 
 }
 
