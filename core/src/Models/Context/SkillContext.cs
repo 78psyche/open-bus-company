@@ -35,8 +35,6 @@ public partial class SkillContext
 
     public CombatState State { get; }
 
-    public List<IGift> Gifts { get; private set; } = [];
-
     public List<ICoin> Coins
         => Skill.Coins;
 
