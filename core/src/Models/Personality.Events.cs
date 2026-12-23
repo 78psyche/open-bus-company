@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Specialized;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Interface;
 
 namespace OpenCompany.Models;
 
@@ -11,6 +12,8 @@ public partial class Personality
     public delegate void SkillSlotHandler(Personality target, SkillSlot slot);
 
     public delegate void SkillHandler(Personality target, Skill skill);
+
+    public delegate void StatusHandler(Personality target, IStatus status);
 
     public delegate void LevelHandler(Personality target, int level);
 
@@ -44,6 +47,30 @@ public partial class Personality
     /// Invoked when this Personality uses a skill.
     /// </summary>
     public event SkillHandler? SkillUsed;
+    
+    /// <summary>
+    /// Invoked when this Personality gains a status.
+    /// </summary>
+    public event StatusHandler? StatusAdded;
+
+    /// <summary>
+    /// Invoked when this personality loses a status.
+    /// </summary>
+    public event StatusHandler? StatusRemoved;
+
+    /// <summary>
+    /// Invoked when this Personality's statuses change.
+    /// </summary>
+    public event ChangeHandler? StatusesChanged;
+
+    protected virtual void OnStatusAdded(IStatus status)
+        => StatusAdded?.Invoke(this, status);
+
+    protected virtual void OnStatusesChanged()
+        => StatusesChanged?.Invoke(this);
+
+    protected virtual void OnStatusRemoved(IStatus status)
+        => StatusRemoved?.Invoke(this, status);
 
     public event Action<Personality, StringName>? Died;
 
@@ -56,6 +83,6 @@ public partial class Personality
     protected virtual void OnSkillUsed(Skill skill)
         => SkillUsed?.Invoke(this, skill);
 
-    protected virtual void OnDeath(StringName source = default(StringName))
+    protected virtual void OnDeath(StringName source = default)
         => Died?.Invoke(this, source);
 }
