@@ -148,9 +148,13 @@ public interface IEffectProvider : IEffectProvider<EffectContext>
 /// <summary>
 /// An interface for all status effects that attach to Personalities.
 /// </summary>
-    public interface IStatus: IEffectProvider
+public interface IStatus: IEffectProvider
 {
+    StringName Identifier { get; }
+
     public Personality Subject { get; protected set; }
+
+    void AttachToSubject(Personality subject);
 
 }
 
