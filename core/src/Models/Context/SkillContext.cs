@@ -76,7 +76,7 @@ public partial class SkillContext
     /// <returns></returns>
     public int Roll()
     {
-        
+        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -85,6 +85,6 @@ public partial class SkillContext
     /// <returns></returns>
     public int EvaluateDamage()
     {
-        var damageContext = CreateDamage();
+        throw new NotImplementedException();
     }
 }
