@@ -1,8 +1,5 @@
-
 using OpenCompany.Models.Interface;
 using OpenCompany.Models.Context;
-using OpenCompany.Models.Backend;
-using System;
 
 namespace OpenCompany.Models.Effects;
 
