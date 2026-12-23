@@ -110,6 +110,9 @@ public partial class Skill : IAffinityHolder, IEffectProvider
         return true;
     }
 
+    public int CoinCount 
+        => Coins.Count;
+
     /// <summary>
     /// Returns a deep clone of this Skill.
     /// </summary>
@@ -119,17 +122,21 @@ public partial class Skill : IAffinityHolder, IEffectProvider
 
     /// <summary>
     /// Rolls a final power value, optionally using sanity value.
-    /// Does not use CombatState.RNG. For this use CombatState.Roll().
+    /// Does not use CombatState.RNG. For this use SkillContext.Roll().
     /// Also does not queue effects.
     /// </summary>
     /// <param name="sanity"></param>
     public int Roll(int sanity = 0)
     {
-        var sp = Math.Clamp(sanity, -45, 45);
+        var sp = sanity;
         Random rng = new();
 
         var goal = 50 + sp;
-        
+        var roll = rng.Next(1, 101);
+
+        // Determine success based on roll versus goal
+        var success = roll <= goal;
+        throw new NotImplementedException();
     }
 
 }
