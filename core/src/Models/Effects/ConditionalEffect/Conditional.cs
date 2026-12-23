@@ -37,3 +37,14 @@ public partial class Conditional<TContext> : IConditionalEffect<TContext>
         Fire(ctx);
     }
 }
+
+public partial class Conditional : Conditional<EffectContext>, IConditionalEffect, IEffect
+{
+    public Conditional() {}
+
+    public Conditional(
+        IEnumerable<IEffect<EffectContext>> effects,
+        IEnumerable<ICondition<EffectContext>> conditions
+        ) : base(effects, conditions)
+    {}
+}
