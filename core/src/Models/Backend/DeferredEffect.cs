@@ -51,7 +51,7 @@ public interface IDeferredEffect : IEffect
     /// <param name="eventName"></param>
     void Execute (EffectContext ctx, StringName eventName);
 
-    void IEffect.Apply(EffectContext ctx)
+    void IEffect<EffectContext>.Apply(EffectContext ctx)
     {
         ctx.State.RegisterDeferredEntry(this, DeferFlags);
     }
