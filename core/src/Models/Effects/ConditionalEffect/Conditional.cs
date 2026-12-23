@@ -10,16 +10,16 @@ public partial class Conditional : IConditionalEffect
     public Conditional() {}
 
     public Conditional(
-        IEnumerable<IEffect> effects,
-        IEnumerable<ICondition> conditions
+        IEnumerable<IEffect<EffectContext>> effects,
+        IEnumerable<ICondition<EffectContext>> conditions
         )
     {
         Conditions = [.. conditions];
         Effects = [..effects];
     }
 
-    public List<ICondition> Conditions { get; set; } = [];
-    public List<IEffect> Effects { get; set; } = [];
+    public List<ICondition<EffectContext>> Conditions { get; set; } = [];
+    public List<IEffect<EffectContext>> Effects { get; set; } = [];
 
     /// <summary>
     /// Attempts to fire this Conditional if the conditions are correct.
