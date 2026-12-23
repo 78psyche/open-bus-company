@@ -77,31 +77,45 @@ public interface ICoin : IEffectProvider
 
 }
 
-public interface IEffect
+public interface IEffect<TContext>
 {
     int Priority => 0;
     
-    void Apply(EffectContext ctx); 
+    bool CanApply(TContext ctx) => true;
+
+    void Apply(TContext ctx); 
 }
 
-public interface IConditionalEffect: IEffect
+public interface IEffect : IEffect<EffectContext>
 {
-    List<ICondition> Conditions { get; set; }
+    
+}
 
-    List<IEffect> Effects { get; set; }
+public interface IConditionalEffect<TContext> : IEffect<TContext>
+{
+    List<ICondition<TContext>> Conditions { get; set; }
 
-    void Fire(EffectContext ctx);
+    List<IEffect<TContext>> Effects { get; set; }
 
-    void IEffect.Apply(EffectContext ctx)
+    void Fire(TContext ctx);
+
+    void IEffect<TContext>.Apply(TContext ctx)
     {
         Fire(ctx);
     }
-
 }
 
-public interface ICondition
+public interface IConditionalEffect : IConditionalEffect<EffectContext>
 {
-    bool Evaluate(EffectContext ctx);
+}
+
+public interface ICondition<TContext>
+{
+    bool Evaluate(TContext ctx);
+}
+
+public interface ICondition : ICondition<EffectContext>
+{
 }
 
 /// <summary>
@@ -114,33 +128,27 @@ public interface IEffectModifier : IEffect
     void PostApply(EffectContext ctx, IList<IEffect> effects);
 }
 
-public interface IEffectProvider
+public interface IEffectProvider<TContext>
 {
-    /// <summary>
-    /// Retrieves the events from this provider using the
-    /// given eventName.
-    /// </summary>
-    /// <param name="eventName">
-    /// The name of the event, used for filtering.
-    /// </param>
-    /// <returns></returns>
-    IEnumerable<IEffect> GetEffects(StringName eventName);
+    IEnumerable<IEffect<TContext>> GetEffects
+    (StringName eventName);
+
+
 }
 
-/// <summary>
-/// An interface for all objects that can be used as Gifts.
-/// </summary>
-public interface IGift
+public interface IEffectProvider : IEffectProvider<EffectContext>
 {
-    
-    IEnumerable<IEffect> GetEffects(CombatState state);
+    new IEnumerable<IEffect> GetEffects(StringName eventName);
 
+    IEnumerable<IEffect<EffectContext>>
+        IEffectProvider<EffectContext>.GetEffects(StringName eventName)
+            => GetEffects(eventName);
 }
 
 /// <summary>
 /// An interface for all status effects that attach to Personalities.
 /// </summary>
-public interface IStatus: IEffectProvider
+    public interface IStatus: IEffectProvider
 {
     public Personality Subject { get; protected set; }
 
@@ -154,3 +162,8 @@ public interface IPreviewEffect: IEffect
 {
     void PreviewApply(EffectContext ctx);
 }
+
+public interface IValueModifier<T> :IEffect<ValueContext<T>>
+{
+}
+
