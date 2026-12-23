@@ -2,6 +2,7 @@
 using System.Collections.Specialized;
 using OpenCompany.Models.Backend;
 using OpenCompany.Models.Context;
+using OpenCompany.Models.Interface;
 
 namespace OpenCompany.Models;
 
@@ -165,6 +166,40 @@ public partial class Personality
         Health = newHealth;
         if (wasAlive && !IsAlive)
             OnDeath(source);
+    }
+
+    /// <summary>
+    /// Returns the current CombatState if it is not null.
+    /// Returns null otherwise.
+    /// </summary>
+    public virtual CombatState? GetState()
+    {
+        CombatState? state = null;
+        var referenceExists = State?.TryGetTarget(out state) ?? false;
+        if (referenceExists && state != null)
+            return state;
+        return null;    
+    }
+
+    public virtual int GetRollSanity()
+    {
+        ValueContext<int> ctx = new(this, Sanity);
+        return ctx.Resolve(GetEffects<ValueContext<int>>("RollSanity"));
+    }
+
+    public virtual IEnumerable<IEffectProvider<TContext>> GetEffectProviders<TContext>()
+    {
+        yield break;
+    }
+
+    public virtual IEnumerable<IEffect<TContext>>
+        GetEffects<TContext>(StringName eventName)
+    {
+        foreach (var provider in GetEffectProviders<TContext>())
+        {
+            foreach (var effect in provider.GetEffects(eventName))
+                yield return effect;
+        }
     }
 
 }
