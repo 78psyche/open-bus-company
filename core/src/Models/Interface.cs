@@ -20,7 +20,7 @@ public interface IAffinityHolder
 /// <summary>
 /// Objects that are to be used as coin types.
 /// </summary>
-public interface ICoin
+public interface ICoin : IEffectProvider
 {
 
     // TODO: These methods should recieve the eventual SkillContext object.
@@ -64,58 +64,106 @@ public interface ICoin
     /// Attempts to break another coin.
     /// </summary>
     /// <returns></returns>
-    bool DoBreak(ICoin coin, EffectContext ctx);
+    void DoBreak(ICoin coin, EffectContext ctx);
+
+    /// <summary>
+    /// Rolls this coin and attempts to check for heads.
+    /// Uses the given random property, or a completely new one if null.
+    /// </summary>
+    /// <returns>True if heads, false if otherwise.</returns>
+    bool Roll(Random? random = null, int sanity = 0);
+
+    decimal GetHeadsChance(int sanity = 0);
 
 }
 
-public interface IEffect
+public interface IEffect<TContext>
 {
     int Priority => 0;
     
-    void Apply(EffectContext ctx); 
+    bool CanApply(TContext ctx) => true;
+
+    void Apply(TContext ctx); 
 }
 
-public interface IConditionalEffect: IEffect
+public interface IEffect : IEffect<EffectContext>
 {
-    List<ICondition> Conditions { get; set; }
+    
+}
 
-    List<IEffect> Effects { get; set; }
+public interface IConditionalEffect<TContext> : IEffect<TContext>
+{
+    List<ICondition<TContext>> Conditions { get; set; }
 
-    void Fire(EffectContext ctx);
+    List<IEffect<TContext>> Effects { get; set; }
 
-    void IEffect.Apply(EffectContext ctx)
+    void Fire(TContext ctx);
+
+    void IEffect<TContext>.Apply(TContext ctx)
     {
         Fire(ctx);
     }
-
 }
 
-public interface ICondition
+public interface IConditionalEffect : IConditionalEffect<EffectContext>
 {
-    bool Evaluate(EffectContext ctx);
+}
+
+public interface ICondition<TContext>
+{
+    bool Evaluate(TContext ctx);
+}
+
+public interface ICondition : ICondition<EffectContext>
+{
 }
 
 /// <summary>
 /// Modifies combat effects before and after they're applied.
 /// </summary>
-public interface IEffectModifier
+public interface IEffectModifier : IEffect
 {
     void PreApply(EffectContext ctx, IList<IEffect> effects);
 
     void PostApply(EffectContext ctx, IList<IEffect> effects);
 }
 
-public interface IEffectProvider
+public interface IEffectProvider<TContext>
 {
-    IEnumerable<IEffect> GetEffects();
+    IEnumerable<IEffect<TContext>> GetEffects
+    (StringName eventName);
+
+
+}
+
+public interface IEffectProvider : IEffectProvider<EffectContext>
+{
+    new IEnumerable<IEffect> GetEffects(StringName eventName);
+
+    IEnumerable<IEffect<EffectContext>>
+        IEffectProvider<EffectContext>.GetEffects(StringName eventName)
+            => GetEffects(eventName);
 }
 
 /// <summary>
-/// An interface for all objects that can be used as Gifts.
+/// An interface for all status effects that attach to Personalities.
 /// </summary>
-public interface IGift
+    public interface IStatus: IEffectProvider
 {
-    
-    IEnumerable<IEffect> GetEffects(CombatState state);
+    public Personality Subject { get; protected set; }
 
 }
+
+/// <summary>
+/// An interface for Effects that can be previewed without
+/// permanent changes to the game state.
+/// </summary>
+public interface IPreviewEffect: IEffect
+{
+    void PreviewApply(EffectContext ctx);
+}
+
+public interface IValueModifier<T> :IEffect<ValueContext<T>>
+{
+}
+

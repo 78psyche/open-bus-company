@@ -1,4 +1,6 @@
 using System;
+using OpenCompany.Models.Backend;
+using System.Collections.Generic;
 
 namespace OpenCompany.Models;
 
@@ -10,9 +12,13 @@ public partial class CombatState
 
     public delegate void PersonalityHandler(CombatState state, Personality personality, Affiliation affiliation);
 
+    public delegate void EntryHandler(CombatState state, DeferredEntry entry);
+
     public event Action<CombatState>? UnitsChanged;
 
     public event PersonalityHandler? UnitAdded;
+
+    public event EntryHandler? DeferredEffectRegistered;
 
     /// <summary>
     /// The sides that units can be on.
@@ -49,6 +55,22 @@ public partial class CombatState
     /// The current turn.
     /// </summary>
     public int Turn { get; set; } = 1;
+
+    /// <summary>
+    /// The RNG used in this Combat.
+    /// </summary>
+    public Random Random { get; private set; } = new();
+
+    /// <summary>
+    /// The list of deferred effects yet to be applied.
+    /// </summary>
+    public Dictionary<StringName, List<DeferredEntry>> DeferredEffects { get; private set; } = [];
+
+    /*
+
+    Methods
+
+    */
 
     /// <summary>
     /// Adds a Personality to this state.
@@ -96,4 +118,42 @@ public partial class CombatState
         return Affiliation.SUPPORT;
         
     }
+
+    /// <summary>
+    /// Adds the given DeferredEntry to the state's dictionary of DeferredEntries, allowing them to recieve GameEvents.
+    /// </summary>
+    /// <param name="entry">The DeferredEntry </param>
+    public void RegisterDeferredEntry(DeferredEntry entry)
+    {
+        if (!entry.IsValid()) throw new InvalidOperationException(
+            $"Tried to add an invalid DeferredEntry (name {nameof(entry)}) to a CombatState!"
+        );
+
+        AttachDeferredEntry(entry);
+    }
+    
+    /// <summary>
+    /// Creates a new DeferredEntry from the given properties, then attaches it.
+    /// </summary>
+    public void RegisterDeferredEntry(IDeferredEffect effect, DeferFlags flags)
+    {
+        DeferredEntry newEntry = new(flags, effect.EventName, effect);
+        AttachDeferredEntry(newEntry);
+    }
+
+    private void AttachDeferredEntry(DeferredEntry entry)
+    {
+        // Only create a new list if there is not already a list connected to the given 
+        // event name, else just use the existing one.
+        bool entryListExists = DeferredEffects.ContainsKey(entry.EventName);
+
+        if (!entryListExists)
+        {
+            DeferredEffects.Add(entry.EventName, []);
+        }
+
+        var entryList = DeferredEffects[entry.EventName];
+        entryList.Add(entry);
+    }
 }
+

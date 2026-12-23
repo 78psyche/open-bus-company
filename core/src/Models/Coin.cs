@@ -9,50 +9,115 @@ namespace OpenCompany.Models.Coin;
 /// A base implementation of ICoin using the standard
 /// coin model.
 /// </summary>
-public partial class Coin : ICoin, IEffectProvider
+public partial class Coin : ICoin
 {
 
-    public List<IEffect> Effects { get; set; } = [];
+    public delegate void CoinHandler(EffectContext ctx);
 
-    public decimal ApplyPower(decimal coinPower, EffectContext context)
+    public event CoinHandler? OnBreakEvent;
+    public event CoinHandler? OnUseEvent;
+    public event CoinHandler? OnFlipEvent;
+
+    /// <summary>
+    /// Whether the coin's most recent flip landed on heads.
+    /// </summary>
+    public bool IsHeads { get; set; }
+
+    /// <summary>
+    /// Whether or not the coin has been broken from a clash.
+    /// </summary>
+    public bool IsBroken { get; set; }
+
+    /// <summary>
+    /// Applies the Coin Power value.
+    /// </summary>
+    /// <param name="coinPower">The coin power that this coin is to apply.</param>
+    /// <param name="context">The effect context that this coin is being applied in.</param>
+    /// <returns></returns>
+    public virtual decimal ApplyPower(decimal coinPower, EffectContext context)
     {
         return coinPower;
     }
 
-    public void Break(EffectContext ctx)
+    /// <summary>
+    /// Breaks this coin.
+    /// </summary>
+    /// <param name="ctx">
+    /// The EffectContext for effect queuing.</param>
+    public virtual void Break(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        IsBroken = true;
+        OnBreak(ctx);
     }
 
-    public bool CanBreak(EffectContext ctx)
+    public virtual bool CanBreak(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        return !IsBroken;
     }
 
-    public bool DoBreak(ICoin coin, EffectContext ctx)
+    public virtual void DoBreak(ICoin coin, EffectContext ctx)
     {
-        throw new NotImplementedException();
+        if (!coin.CanBreak(ctx))
+            return;
+
+        coin.Break(ctx);
     }
 
-    public void OnBreak(EffectContext ctx)
+    public virtual void OnBreak(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        OnBreakEvent?.Invoke(ctx);
+        ctx.QueueEffects(GetEffects("OnBreak"));
     }
 
-    public bool OnFlip(EffectContext ctx)
+    public virtual bool OnFlip(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        OnFlipEvent?.Invoke(ctx);
+        ctx.QueueEffects(GetEffects("OnFlip"));
+        return ctx.State.Random.NextDouble() < (double)GetHeadsChance();
     }
 
-    public void OnUse(EffectContext ctx)
+    public virtual void OnUse(EffectContext ctx)
     {
-        throw new NotImplementedException();
+        OnUseEvent?.Invoke(ctx);
+        ctx.QueueEffects(GetEffects("OnUse"));
     }
 
-    IEnumerable<IEffect> GetEffects() => Effects;
+    /// <summary>
+    /// This List's dictionary of Effects by event.
+    /// </summary>
+    public virtual Dictionary<StringName, List<IEffect>> Effects { get; set; } = [];
 
-    IEnumerable<IEffect> IEffectProvider.GetEffects()
+    /// <summary>
+    /// Retrieves all effects for the given eventName,
+    /// or coin-wide effects if none is specified. 
+    /// </summary>
+    /// <param name="eventName">The name of the game event being used to collect effects.</param>
+    /// <returns>This Coin's list of effects.</returns>
+    public virtual IEnumerable<IEffect> GetEffects(StringName eventName)
     {
-        return GetEffects();
+        return Effects.TryGetValue(eventName, out var effects) ? effects : [];
+    }
+
+    /// <summary>
+    /// Rolls this coin to determine if it lands on Heads or Tails.
+    /// </summary>
+    /// <param name="random">The random number generator to use for the roll. If null, a new instance will be used.</param>
+    /// <param name="sanity">The sanity modifier affecting the coin's chance to hit Heads.</param>
+    /// <returns>True if the coin lands on Heads, false otherwise.</returns>
+
+    public virtual bool Roll(Random? random = null, int sanity = 0)
+    {
+        random ??= new Random();
+        return random.NextDouble() < (double)GetHeadsChance(sanity);
+    }
+
+    /// <summary>
+    /// Returns the chance, as a percentage, that this coin will hit Heads. 
+    /// </summary>
+    /// <param name="sanity">The sanity modifier affecting the coin's chance to hit Heads.</param>
+    /// <returns>The probability as a decimal between 0 and 1.</returns>
+    public virtual decimal GetHeadsChance(int sanity = 0)
+    {
+        return (50m + Math.Clamp(sanity, -45, 45)) / 100m;
     }
 }

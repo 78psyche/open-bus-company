@@ -1,6 +1,5 @@
 using System;
 using OpenCompany.Models.Interface;
-using OpenCompany.Models.Backend;
 using OpenCompany.Models.Backend.Cloner;
 
 namespace OpenCompany.Models.Context;
@@ -12,8 +11,8 @@ namespace OpenCompany.Models.Context;
 public partial class SkillContext
 {
 
-    public SkillContext(Personality user, 
-    IEnumerable<SkillSlot> targets, 
+    public SkillContext(Personality user,
+    IEnumerable<SkillSlot> targets,
     Skill skill,
     CombatState state
     )
@@ -36,8 +35,6 @@ public partial class SkillContext
 
     public CombatState State { get; }
 
-    public List<IGift> Gifts { get; private set; } = [];
-
     public List<ICoin> Coins
         => Skill.Coins;
 
@@ -47,10 +44,47 @@ public partial class SkillContext
         => Stage > Coins.Count;
 
     /// <summary>
+    /// Creates a damage context for a target of this skill use.
+    /// </summary>
+    /// <returns>
+    /// An uncalculated damage context associated with this skill use.
+    /// </returns>
+    public DamageContext CreateDamage(
+        decimal baseDamage,
+        SkillSlot targetSlot,
+        int divisions = 1,
+        ClashContext? clash = null)
+    => new(baseDamage, targetSlot, divisions)
+        {
+            SkillContext = this,
+            Attacker = User,
+            Source = Skill.Identifier,
+            ClashContext = clash
+        };
+
+    /// <summary>
     /// Advances the skill's stage and executes the next.
     /// </summary>
     public void Advance()
     {
         throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// Returns the final power of a simple roll.
+    /// </summary>
+    /// <returns></returns>
+    public int Roll()
+    {
+        
+    }
+
+    /// <summary>
+    /// Previews how much damage this skill is estimated to do.
+    /// </summary>
+    /// <returns></returns>
+    public int EvaluateDamage()
+    {
+        var damageContext = CreateDamage();
     }
 }

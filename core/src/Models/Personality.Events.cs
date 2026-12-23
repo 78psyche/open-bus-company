@@ -45,6 +45,8 @@ public partial class Personality
     /// </summary>
     public event SkillHandler? SkillUsed;
 
+    public event Action<Personality, StringName>? Died;
+
     protected virtual void OnSkillSlotsChanged()
         => SkillSlotsChanged?.Invoke(this);
 
@@ -53,4 +55,7 @@ public partial class Personality
 
     protected virtual void OnSkillUsed(Skill skill)
         => SkillUsed?.Invoke(this, skill);
+
+    protected virtual void OnDeath(StringName source = default(StringName))
+        => Died?.Invoke(this, source);
 }
