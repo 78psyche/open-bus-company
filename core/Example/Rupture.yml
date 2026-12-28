@@ -1,0 +1,16 @@
+Status:
+  name: "Rupture"
+  baseStack: 1
+  baseCount: 1
+  effects: 
+    - TookDamage:
+        effects: 
+          - InflictFixed:
+              amount: Stack
+          - ModifyCount:
+              amount: -1
+  expirationConditions:
+    - EitherDepleted:
+
+
+  
