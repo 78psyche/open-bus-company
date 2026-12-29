@@ -66,6 +66,8 @@ public partial class CombatState
     /// </summary>
     public Dictionary<StringName, List<DeferredEntry>> DeferredEffects { get; private set; } = [];
 
+    public EventBus Events { get; private set; } = new();
+
     /*
 
     Methods
