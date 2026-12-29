@@ -1,6 +1,7 @@
 using OpenCompany.Models;
 using OpenCompany.Models.Backend;
 using OpenCompany.Models.Context;
+using OpenCompany.Models.Effects;
 
 namespace OpenCompany.Models.Interface;
 
@@ -123,9 +124,9 @@ public interface ICondition : ICondition<EffectContext>
 /// </summary>
 public interface IEffectModifier : IEffect
 {
-    void PreApply(EffectContext ctx, IList<IEffect> effects);
+    void PreApply(EffectContext ctx, IList<EffectEntry> effects);
 
-    void PostApply(EffectContext ctx, IList<IEffect> effects);
+    void PostApply(EffectContext ctx, IList<EffectEntry> effects);
 }
 
 public interface IEffectProvider<TContext>
@@ -152,10 +153,37 @@ public interface IStatus: IEffectProvider
 {
     StringName Identifier { get; }
 
-    public Personality Subject { get; protected set; }
+    /// <summary>The personality that owns this status for its lifetime.</summary>
+    Personality? Subject { get; protected set;}
 
-    void AttachToSubject(Personality subject);
+    /// <summary>
+    /// Called after the status enters its subject's active collection.
+    /// </summary>
+    void OnAdded() { }
 
+    /// <summary>
+    /// Called after the status leaves its subject's active collection.
+    /// </summary>
+    void OnRemoved() { }
+
+    /// <summary>
+    /// Attaches this status to the specified subject.
+    /// </summary>
+    /// <param name="subject">The personality to attach this status to.</param>
+    void AttachToSubject(Personality subject)
+    {
+        Subject = subject;
+    }
+}
+
+public interface IStackableStatus : IStatus
+{
+    int? Stack { get; set; }
+
+    int? Count { get; set; }
+
+    public int? BaseStack { get; set; }
+    public int? BaseCount { get; set; }
 }
 
 /// <summary>
