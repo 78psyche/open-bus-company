@@ -29,6 +29,8 @@ public partial class SkillSlot
     /// </summary>
     public event ChangeHandler? OutgoingTargetingChanged;
 
+    public event Action<SkillSlot, Skill?>? SkillAddedToSlot;
+
     public SkillSlot(Personality owner) : this(owner, null) { }
 
     public SkillSlot(Personality owner, Skill? skill)
@@ -55,7 +57,16 @@ public partial class SkillSlot
     /// <summary>
     /// The skill contained in this slot.
     /// </summary>
-    public Skill? Skill { get; set; }
+    public Skill? Skill 
+    { 
+        get => _skill;
+        set
+        {
+            _skill = value;
+            SkillAddedToSlot?.Invoke(this, _skill);
+        }
+    }
+    private Skill? _skill;
 
     /// <summary>
     /// The target skill slot this skill is intending to hit.

@@ -39,7 +39,7 @@ public partial class CombatState
     /// The friendly units controlled by the computer.
     /// </summary>
     public List<Personality> SupportUnits { get; private set; } = [];
-    
+
     /// <summary>
     /// The enemies and hostile units.
     /// </summary>
@@ -77,7 +77,7 @@ public partial class CombatState
     /// </summary>
     /// <param name="p"></param>
     /// <param name="aff"></param>
-    public void AddPersonality(Personality p, Affiliation aff )
+    public void AddPersonality(Personality p, Affiliation aff)
     {
         p.State = new(this);
 
@@ -116,7 +116,7 @@ public partial class CombatState
             return Affiliation.ENEMY;
 
         return Affiliation.SUPPORT;
-        
+
     }
 
     /// <summary>
@@ -131,7 +131,7 @@ public partial class CombatState
 
         AttachDeferredEntry(entry);
     }
-    
+
     /// <summary>
     /// Creates a new DeferredEntry from the given properties, then attaches it.
     /// </summary>
@@ -154,6 +154,7 @@ public partial class CombatState
 
         var entryList = DeferredEffects[entry.EventName];
         entryList.Add(entry);
+        DeferredEffectRegistered?.Invoke(this, entry);
     }
 }
 

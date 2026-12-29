@@ -85,4 +85,7 @@ public partial class Personality
 
     protected virtual void OnDeath(StringName source = default)
         => Died?.Invoke(this, source);
+
+    protected virtual void OnSkillAddedToSlot(SkillSlot slot)
+        => SkillAddedToSlot?.Invoke(this, slot);
 }

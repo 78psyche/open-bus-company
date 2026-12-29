@@ -105,10 +105,14 @@ public partial class Personality
     /// <returns></returns>
     public virtual SkillSlot AddSkillSlot(Skill? skill = null)
     {
-        SkillSlot newSlot = new(this, skill);
+        SkillSlot newSlot = new(this);
+        newSlot.SkillAddedToSlot += (slot, skill) => OnSkillAddedToSlot(slot);
 
         SkillSlots.Add(newSlot);
         OnSkillSlotAdded(newSlot);
+
+        newSlot.Skill = skill;
+
         OnSkillSlotsChanged();
         return newSlot;
     }
