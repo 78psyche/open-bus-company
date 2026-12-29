@@ -189,7 +189,9 @@ public partial class Personality
 
     public virtual IEnumerable<IEffectProvider<TContext>> GetEffectProviders<TContext>()
     {
-        yield break;
+        foreach (IStatus status in Statuses)
+            if (status is IEffectProvider<TContext> provider)
+                yield return provider;
     }
 
     public virtual IEnumerable<IEffect<TContext>>

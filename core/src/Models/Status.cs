@@ -6,18 +6,17 @@ using OpenCompany.Models.Interface;
 namespace OpenCompany.Models;
 
 /// <summary>
-/// A status effect that attaches itself to a subject and acts upon it and 
-/// the game state.
+/// A runtime status owned by one personality throughout its lifetime.
 /// </summary>
-public partial class Status : IStatus
+public partial class Status : IStackableStatus
 {
+    public Personality? Subject { get; protected set; }
 
-    public Status(Personality personality)
+    Personality? IStatus.Subject
     {
-        AttachToSubject(personality);
+        get => Subject;
+        set => Subject = value;
     }
-
-    public Personality Subject { get; set; } = null!;
 
     /// <summary>
     /// The status effect's name.
@@ -28,15 +27,35 @@ public partial class Status : IStatus
 
     public StringName Identifier { get; set; } = "OpenCompany:NewStatus";
 
-    public int Potency { get; set; } = 0;
+    /// <summary>
+    /// The current stack / potency of the status effect.
+    /// </summary>
+    public int? Stack { get; set; }
 
-    public int Count { get; set; } = 0;
+    /// <summary>
+    /// The current count of the status effect.
+    /// </summary>
+    public int? Count { get; set; }
 
+    /// <summary>
+    /// The base stack of the status, what the status begins as when inflicted without a stack value.
+    /// </summary>
+    public int? BaseStack { get; set; }
+    /// <summary>
+    /// The base count of the status, what the status begins as when inflicted without a count value.
+    /// </summary>
+    public int? BaseCount { get; set; }
+
+    /// <summary>
+    /// The effects associated with this status, keyed by event name.
+    /// </summary>
     public Dictionary<StringName, IList<IEffect>> Effects { get; } = [];
+
+    public List<ICondition> ExpirationConditions { get; set; } = [];
 
     /// <summary>
     /// Retrieves all effects for the given eventName,
-    /// or skill-wide effects if none is specified. 
+    /// or status-wide effects if none is specified. 
     /// </summary>
     public virtual IEnumerable<IEffect> GetEffects(StringName eventName)
     {
@@ -45,32 +64,9 @@ public partial class Status : IStatus
             : [];
     }
 
-    public void AttachToSubject(Personality subject)
-    {
-        Subject = subject ?? throw new ArgumentNullException();
-    }
-}
+    /// <inheritdoc/>
+    public virtual void OnAdded() { }
 
-/// <summary>
-/// An effect owned by a Status object.
-/// </summary>
-public partial class StatusEffect : IEffect
-{
-
-    public StatusEffect(Status status)
-    {
-        Owner = status;
-    }
-
-    public Status Owner { get; }
-
-    public Personality Subject
-        => Owner.Subject;
-
-    public List<IEffect> Effects { get; set; } = [];
-
-    public void Apply(EffectContext ctx)
-    {
-        throw new NotImplementedException();
-    }
+    /// <inheritdoc/>
+    public virtual void OnRemoved() { }
 }
