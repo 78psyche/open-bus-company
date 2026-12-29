@@ -1,5 +1,3 @@
-
-
 using OpenCompany.Models.Interface;
 
 namespace OpenCompany.Models.Effects;
