@@ -33,6 +33,8 @@ public partial class SkillContext
 
     public Skill BaseSkill { get; }
 
+    public SkillSlot? OriginSlot { get; set; }
+
     public CombatState State { get; }
 
     public List<ICoin> Coins
