@@ -50,6 +50,8 @@ public partial class SkillContext
     public bool IsResolved
         => Stage > Coins.Count;
 
+
+
     /// <summary>
     /// Creates a damage context for a target of this skill use.
     /// </summary>
@@ -69,12 +71,54 @@ public partial class SkillContext
             ClashContext = clash
         };
 
+    private bool _processingGuard = false;
+
     /// <summary>
     /// Advances the skill's stage and executes the next.
     /// </summary>
     public void Advance()
     {
-        throw new NotImplementedException();
+        if (IsResolved || _processingGuard)
+            return;
+
+        _processingGuard = true;
+
+        try
+        {
+            if (Stage == 0)
+                BeginUse();
+            else if (CurrentCoin is ICoin coin)
+                ResolveCoin(coin);
+
+            Stage++;
+        }
+        finally
+        {
+            _processingGuard = false;
+        }
+    }
+
+    private void BeginUse()
+    {
+        CurrentPower = Skill.BasePower;
+
+        EffectContext ctx = new(State, this, Skill)
+        {
+            Event = "OnSkillUse"
+        };
+
+        ctx.QueueProvider(Skill);
+        State.Events.Signal(ctx.Event, ctx);
+    }
+
+    private void ResolveCoin(ICoin coin)
+    {
+        EffectContext flip = new(State, this, coin);
+        bool heads = coin.Flip(flip, User.GetRollSanity());
+
+        CurrentPower += coin.ApplyPower(GetCoinPower(coin), heads, this);
+
+        coin.Use(new EffectContext(State, this, coin));
     }
 
     /// <summary>
@@ -83,7 +127,16 @@ public partial class SkillContext
     /// <returns></returns>
     public int Roll()
     {
-        throw new NotImplementedException();
+        int power = Skill.BasePower;
+        int sanity = User.GetRollSanity();
+
+        foreach (ICoin coin in Coins)
+        {
+            bool heads = coin.Roll(State.Random, sanity);
+            power += coin.ApplyPower(GetCoinPower(coin), heads, this);
+        }
+
+        return power;
     }
 
     /// <summary>
@@ -93,5 +146,17 @@ public partial class SkillContext
     public int EvaluateDamage()
     {
         throw new NotImplementedException();
+    }
+
+    public int GetCoinPower(ICoin coin)
+    {
+        ValueContext<int> ctx = new
+        (User, coin.OverridePower ?? Skill.CoinPower)
+        {
+            SkillContext = this,
+            Source = coin,
+        };
+
+        return ctx.Resolve(User.GetEffects<ValueContext<int>>("CoinPower"));
     }
 }

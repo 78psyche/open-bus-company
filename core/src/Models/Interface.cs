@@ -33,25 +33,20 @@ public interface ICoin : IEffectProvider
     bool CanBreak(EffectContext ctx);
 
     /// <summary>
-    /// Executes when the coin is broken.
-    /// </summary>
-    void OnBreak(EffectContext ctx);
-
-    /// <summary>
-    /// Breaks the coin.
+    /// Breaks the coin and signals OnBreak.
     /// </summary>
     void Break(EffectContext ctx);
 
     /// <summary>
-    /// Executes when flipped and decides the outcome of the flip.
+    /// Rolls the coin, records the outcome and signals OnFlip.
     /// </summary>
-    /// <returns></returns>
-    bool OnFlip(EffectContext ctx);
+    /// <returns>True for heads.</returns>
+    bool Flip(EffectContext ctx, int sanity = 0);
 
     /// <summary>
-    /// Executes the coin's effects post-flip.
+    /// Signals OnUse without rolling again.
     /// </summary>
-    void OnUse(EffectContext ctx);
+    void Use(EffectContext ctx);
 
     /// <summary>
     /// Applies the coin power.

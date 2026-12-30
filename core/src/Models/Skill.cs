@@ -110,7 +110,7 @@ public partial class Skill : IAffinityHolder, IEffectProvider
         return true;
     }
 
-    public int CoinCount 
+    public int CoinCount
         => Coins.Count;
 
     /// <summary>
@@ -120,23 +120,17 @@ public partial class Skill : IAffinityHolder, IEffectProvider
     public Skill? GetClone()
         => Cloner.DeepClone(this);
 
-    /// <summary>
-    /// Rolls a final power value, optionally using sanity value.
-    /// Does not use CombatState.RNG. For this use SkillContext.Roll().
-    /// Also does not queue effects.
-    /// </summary>
-    /// <param name="sanity"></param>
     public int Roll(int sanity = 0)
     {
-        var sp = sanity;
         Random rng = new();
+        int power = BasePower;
 
-        var goal = 50 + sp;
-        var roll = rng.Next(1, 101);
+        foreach (ICoin coin in Coins)
+        {
+            bool heads = coin.Roll(rng, sanity);
+            power += coin.ApplyPower(coin.OverridePower ?? CoinPower, heads);
+        }   
 
-        // Determine success based on roll versus goal
-        var success = roll <= goal;
-        throw new NotImplementedException();
+        return power;
     }
-
 }

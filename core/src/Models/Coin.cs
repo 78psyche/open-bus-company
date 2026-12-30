@@ -44,10 +44,10 @@ public partial class Coin : ICoin
     /// </summary>
     /// <param name="ctx">
     /// The EffectContext for effect queuing.</param>
-    public virtual void Break(EffectContext ctx)
+    public void Break(EffectContext ctx)
     {
         IsBroken = true;
-        OnBreak(ctx);
+        EventDispatch(ctx, "OnBreak", OnBreak, OnBreakEvent);
     }
 
     public virtual bool CanBreak(EffectContext ctx)
@@ -63,23 +63,41 @@ public partial class Coin : ICoin
         coin.Break(ctx);
     }
 
-    public virtual void OnBreak(EffectContext ctx)
+    /// <inheritdoc/>
+    public bool Flip(EffectContext ctx, int sanity = 0)
     {
-        OnBreakEvent?.Invoke(ctx);
-        ctx.QueueEffects(GetEffects("OnBreak"));
+        IsHeads = Roll(ctx.State.Random, sanity);
+        EventDispatch(ctx, "OnFlip", OnFlip, OnFlipEvent);
+        return IsHeads;
     }
 
-    public virtual bool OnFlip(EffectContext ctx)
-    {
-        OnFlipEvent?.Invoke(ctx);
-        ctx.QueueEffects(GetEffects("OnFlip"));
-        return ctx.State.Random.NextDouble() < (double)GetHeadsChance();
-    }
+    /// <inheritdoc/>
+    public void Use(EffectContext ctx)
+        => EventDispatch(ctx, "OnUse", OnUse, OnUseEvent);
 
-    public virtual void OnUse(EffectContext ctx)
+    /// <summary>
+    /// Runs after the coin breaks, before listeners and effects.
+    /// </summary>
+    protected virtual void OnBreak(EffectContext ctx) { }
+
+    /// <summary>
+    /// Runs after IsHeads is set. Override Roll to change the roll itself.
+    /// </summary>
+    protected virtual void OnFlip(EffectContext ctx) { }
+
+    /// <summary>
+    /// Runs before use listeners and effects.
+    /// </summary>
+    protected virtual void OnUse(EffectContext ctx) { }
+
+
+    private void EventDispatch(EffectContext ctx, StringName key, CoinHandler hook, CoinHandler? listeners)
     {
-        OnUseEvent?.Invoke(ctx);
-        ctx.QueueEffects(GetEffects("OnUse"));
+        ctx.Event = key;
+        hook(ctx);
+        listeners?.Invoke(ctx);
+        ctx.QueueEffects(GetEffects(key), this);
+        ctx.State.Events.Signal(key, ctx);
     }
 
     /// <summary>
