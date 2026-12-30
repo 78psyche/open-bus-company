@@ -25,9 +25,11 @@ public class ValueContext<T>
     public T BaseValue { get; }
     public T Value { get; set; }
 
+    public object? Source { get; set;}
+
     public SkillContext? SkillContext { get; set; }
 
-    public DamageContext? DamageContext { get; set; }
+    public DamageContext? DamageContext { get; set; }   
 
     public T Resolve(IEnumerable<IEffect<ValueContext<T>>> effects)
     {
