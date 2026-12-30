@@ -40,6 +40,13 @@ public partial class SkillContext
 
     public int Stage = 0;
 
+    public int CurrentPower { get; set; }
+
+    public ICoin? CurrentCoin
+        => Stage > 0 && Stage <= Coins.Count
+            ? Coins[Stage - 1]
+            : null;
+
     public bool IsResolved
         => Stage > Coins.Count;
 

@@ -28,16 +28,16 @@ public partial class Coin : ICoin
     /// </summary>
     public bool IsBroken { get; set; }
 
+    public int? OverridePower { get; set; }
+
     /// <summary>
     /// Applies the Coin Power value.
     /// </summary>
     /// <param name="coinPower">The coin power that this coin is to apply.</param>
     /// <param name="context">The effect context that this coin is being applied in.</param>
     /// <returns></returns>
-    public virtual decimal ApplyPower(decimal coinPower, EffectContext context)
-    {
-        return coinPower;
-    }
+    public virtual int ApplyPower(int coinPower, bool heads, SkillContext? ctx = null)
+        => heads ? coinPower : 0;
 
     /// <summary>
     /// Breaks this coin.

@@ -24,7 +24,7 @@ public interface IAffinityHolder
 public interface ICoin : IEffectProvider
 {
 
-    // TODO: These methods should recieve the eventual SkillContext object.
+    int? OverridePower { get; set; }
 
     /// <summary>
     /// Used to determine whether or not the coin can be broken.
@@ -59,7 +59,7 @@ public interface ICoin : IEffectProvider
     /// <param name="coinPower"></param>
     /// <param name="context"></param>
     /// <returns></returns>
-    decimal ApplyPower(decimal coinPower, EffectContext ctx);
+    int ApplyPower(int coinPower, bool heads, SkillContext? ctx = null);
 
     /// <summary>
     /// Attempts to break another coin.
