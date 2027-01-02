@@ -236,4 +236,13 @@ public partial class SkillSlot
     /// <param name="slot"></param>
     public virtual void RemoveIncomingTarget(SkillSlot slot)
         => slot.RemoveTarget(this);
+
+    public virtual bool IsTargetable(SkillContext skillContext, EffectContext? effectContext = null)
+    {
+        if (skillContext == null) throw new ArgumentNullException(nameof(skillContext));
+
+        // By default, a slot is targetable if it is not the origin slot of the skill context.
+        return skillContext.OriginSlot != this;
+        
+    }
 }

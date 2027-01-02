@@ -121,6 +121,16 @@ public partial class SkillContext
         CurrentPower += coin.ApplyPower(GetCoinPower(coin), heads, this);
 
         coin.Use(new EffectContext(State, this, coin));
+
+        foreach (SkillSlot target in Targets)
+        {
+            if (!CanHit(coin, target))
+                continue;
+
+            DamageContext damage = CreateDamage(Math.Max(0, CurrentPower), target);
+
+            damage.Resolve();
+        }
     }
 
     /// <summary>
@@ -160,5 +170,17 @@ public partial class SkillContext
         };
 
         return ctx.Resolve(User.GetEffects<ValueContext<int>>("CoinPower"));
+    }
+
+    public bool CanHit(ICoin coin, SkillSlot target)
+    {
+        ValueContext<bool> ctx = new(User, true)
+        {
+            SkillContext = this,
+            Other = target.Owner,
+            Source = coin,
+        };
+
+        return ctx.Resolve(User.GetEffects<ValueContext<bool>>("CanHit"));
     }
 }
