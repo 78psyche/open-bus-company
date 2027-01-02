@@ -1,6 +1,7 @@
 using System;
 using OpenCompany.Models.Interface;
 using OpenCompany.Models.Backend.Cloner;
+using OpenCompany.Models.Results;
 
 namespace OpenCompany.Models.Context;
 
@@ -37,6 +38,11 @@ public partial class SkillContext
 
     public CombatState State { get; }
 
+    private readonly List<CoinResult> _coinResults = [];
+
+    public IReadOnlyList<CoinResult> CoinResults
+        => _coinResults;
+
     public List<ICoin> Coins
         => Skill.Coins;
 
@@ -63,9 +69,8 @@ public partial class SkillContext
     public DamageContext CreateDamage(
         decimal baseDamage,
         SkillSlot targetSlot,
-        int divisions = 1,
         ClashContext? clash = null)
-    => new(baseDamage, targetSlot, divisions)
+    => new(baseDamage, targetSlot)
         {
             SkillContext = this,
             Attacker = User,
@@ -118,9 +123,13 @@ public partial class SkillContext
         EffectContext flip = new(State, this, coin);
         bool heads = coin.Flip(flip, User.GetRollSanity());
 
-        CurrentPower += coin.ApplyPower(GetCoinPower(coin), heads, this);
+        var coinPower = coin.ApplyPower(GetCoinPower(coin), heads, this);
+
+        CurrentPower += coinPower;
 
         coin.Use(new EffectContext(State, this, coin));
+
+        List<DamageResult> results = [];
 
         foreach (SkillSlot target in Targets)
         {
@@ -130,7 +139,17 @@ public partial class SkillContext
             DamageContext damage = CreateDamage(Math.Max(0, CurrentPower), target);
 
             damage.Resolve();
+            if (damage.Result is DamageResult dr)
+                results.Add(dr);
         }
+
+        _coinResults.Add(new CoinResult(
+            Stage - 1,
+            heads, 
+            coinPower,
+            CurrentPower,
+            results.AsReadOnly()
+        ));
     }
 
     /// <summary>
@@ -182,5 +201,11 @@ public partial class SkillContext
         };
 
         return ctx.Resolve(User.GetEffects<ValueContext<bool>>("CanHit"));
+    }
+
+    public void Resolve()
+    {
+        while (!IsResolved)
+            Advance();
     }
 }

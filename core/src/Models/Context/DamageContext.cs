@@ -1,6 +1,7 @@
 using System;
 using OpenCompany.Models.Interface;
 using OpenCompany.Models.Backend;
+using OpenCompany.Models.Results;
 
 namespace OpenCompany.Models.Context;
 
@@ -10,19 +11,14 @@ namespace OpenCompany.Models.Context;
 public partial class DamageContext
 {
 
-    public DamageContext(decimal baseDamage, SkillSlot targetSlot, int divisions = 1)
+    public DamageContext(decimal baseDamage, SkillSlot targetSlot)
     {
         if (baseDamage < 0m)
             throw new ArgumentOutOfRangeException
             (nameof(baseDamage), baseDamage, "Base damage cannot be negative.");
 
-        if (divisions < 1)
-            throw new ArgumentOutOfRangeException
-            (nameof(divisions), divisions, "A hit needs at least one division.");
-
         BaseDamage = baseDamage;
         TargetSlot = targetSlot ?? throw new ArgumentNullException(nameof(targetSlot));
-        Divisions = divisions;
     }
 
     /// <summary>
@@ -74,6 +70,8 @@ public partial class DamageContext
     /// </summary>
     public decimal DamageTypeResistance { get; set; } = 1m;
 
+    public DamageResult? Result { get; private set; }
+
     public ClashContext? ClashContext { get; set; }
 
     public int ClashCount
@@ -112,23 +110,6 @@ public partial class DamageContext
     /// The final calculated damage value.
     /// </summary>
     public decimal CalculatedDamage { get; private set; }
-
-    /// <summary>
-    /// The amount of divisions that are to be used to determine
-    /// the manner in which damage is dealt to the target,
-    /// important for animation.
-    /// </summary>
-    public int Divisions { get; }
-
-    /// <summary>
-    /// The amount of already completed divisons.
-    /// </summary>
-    public int CompletedDivisions { get; private set; }
-
-    /// <summary>
-    /// The fraction of divisions that have already been completed as a percentage value.
-    /// </summary>
-    public decimal PercentInflicted => (decimal)CompletedDivisions / Divisions;
 
     /// <summary>
     /// Whether or not this DamageContext has already been resolved.
@@ -179,78 +160,9 @@ public partial class DamageContext
         return (Math.Max(0m, resistance) - 1m) / 2m;
     }
 
-    /// <summary>
-    /// Inflicts the next division of damage.
-    /// </summary>
-    public void InflictPortion()
-    {
-        if (CompletedDivisions < Divisions)
-            InflictThroughDivision(CompletedDivisions + 1);
-    }
-
-    /// <summary>
-    /// Finishes damage resolution immediately, completing all remaining divisions.
-    /// </summary>
-    public void Resolve()
-    {
-        InflictThroughDivision(Divisions);
-    }
-
-    private void InflictThroughDivision(int division)
-    {
-        if (IsResolved
-        || _processingGuard)
-            return;
-
-        if (!IsCalculated)
-            Calculate();
-
-        if (!Target.IsAlive)
-        {
-            IsResolved = true;
-            return;
-        }
-
-        decimal amount = GetCumulativeDamage(division) - GetCumulativeDamage(CompletedDivisions);
-
-        CompletedDivisions = division;
-        IsResolved = division == Divisions;
-
-        _processingGuard = true;
-        try
-        {
-            if (amount > 0m) Target.ApplyDamage(this, amount);
-        }
-        finally
-        {
-            if (!Target.IsAlive)
-                IsResolved = true;
-
-            _processingGuard = false;
-        }
-
-        if (IsResolved)
-            OnDealtDamage();
-    }
-
-    /// <summary>
-    /// Returns the whole cumulative damage value of the division
-    /// combined with its prior divisions.
-    /// </summary>
-    /// <param name="division">
-    /// The last division of the sequence of divisions used to calculate 
-    /// the cumulative damage value.
-    /// </param>
-    private decimal GetCumulativeDamage(int division)
-    {
-        if (division == Divisions)
-            return CalculatedDamage;
-
-        return Math.Floor(CalculatedDamage * division / Divisions);
-    }
-
     protected virtual void OnDealtDamage()
         => DealtDamage?.Invoke(this, Target, Attacker);
+
     public decimal CalculateDamage(decimal damage)
     {
         decimal result = damage * Math.Max(1m + StaticModifier, 0m) * (1m + DynamicModifier);
@@ -261,4 +173,47 @@ public partial class DamageContext
         return Math.Floor(Math.Max(minimum, result));
     }
 
+    /// <summary>
+    /// Calculates and applies damage to the target.
+    /// </summary>
+    public void Resolve()
+    {
+        if (IsResolved || _processingGuard)
+            return;
+
+        if (!IsCalculated)
+            Calculate();
+
+        IsResolved = true;
+
+        if (!Target.IsAlive)
+            return;
+
+        _processingGuard = true;
+
+        try
+        {
+            decimal previousHealth = Target.Health;
+
+            CombatState state = Target.GetState()
+                ?? throw new InvalidOperationException(
+                    "Target state is unavailable.");
+
+            if (CalculatedDamage > 0m)
+                Target.ApplyDamage(this, CalculatedDamage);
+
+            Result = new DamageResult(
+                Target,
+                state,
+                CalculatedDamage,
+                previousHealth,
+                Target.Health);
+        }
+        finally
+        {
+            _processingGuard = false;
+        }
+
+        OnDealtDamage();
+    }
 }
