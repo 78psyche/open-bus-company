@@ -71,12 +71,12 @@ public partial class SkillContext
         SkillSlot targetSlot,
         ClashContext? clash = null)
     => new(baseDamage, targetSlot)
-        {
-            SkillContext = this,
-            Attacker = User,
-            Source = Skill.Identifier,
-            ClashContext = clash
-        };
+    {
+        SkillContext = this,
+        Attacker = User,
+        Source = Skill.Identifier,
+        ClashContext = clash
+    };
 
     private bool _processingGuard = false;
 
@@ -145,7 +145,7 @@ public partial class SkillContext
 
         _coinResults.Add(new CoinResult(
             Stage - 1,
-            heads, 
+            heads,
             coinPower,
             CurrentPower,
             results.AsReadOnly()
@@ -205,6 +205,9 @@ public partial class SkillContext
 
     public void Resolve()
     {
+        if (_processingGuard)
+            return;
+
         while (!IsResolved)
             Advance();
     }
